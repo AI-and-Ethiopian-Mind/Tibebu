@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Neurokey</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700&display=swap">
+<style>
+:root{--bg:#fff7e6;--ink:#2a2354;--mut:#6b6490;--card:#fff;--line:#e4dcf7;--feel:#ff7a6b;--char:#8b6cff;--place:#1fa892;--sci:#f2a410;--plot:#e0569a;--night:#2a2354;--moon:#fff3c4;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#16133a;--ink:#f3efff;--mut:#b3abd8;--card:#231f52;--line:#3a3479;--night:#0d0b26}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#16133a;--ink:#f3efff;--mut:#b3abd8;--card:#231f52;--line:#3a3479;--night:#0d0b26}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.5 Nunito,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",system-ui,sans-serif;min-height:100vh}
+h1,h2,.hd{font-family:'Baloo 2',system-ui,sans-serif;font-weight:800;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--char);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:12px 16px 40px}
+header{display:flex;align-items:center;justify-content:space-between;padding:6px 0 10px;gap:8px}
+header h1{font-size:26px}.small{font-size:14px;color:var(--mut)}
+.pill{padding:8px 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-weight:700}
+.pill[aria-pressed="true"]{border-color:var(--ink)}
+.cards{display:grid;gap:14px;margin-top:10px}
+.age{display:flex;align-items:center;gap:16px;text-align:left;background:var(--card);border:3px solid var(--line);border-radius:28px;padding:18px}
+.age b{display:block;font:800 26px 'Baloo 2',sans-serif}.age i{font-size:54px;font-style:normal}
+.modes{display:flex;gap:8px;justify-content:center;margin-bottom:12px;flex-wrap:wrap}
+.board{display:grid;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:28px;padding:12px}
+.slot{aspect-ratio:1;border:3px dashed var(--line);border-radius:20px;display:grid;place-items:center;font-size:clamp(34px,11vw,66px)}
+.slot.full{border-style:solid;animation:pop .25s}@keyframes pop{from{transform:scale(.6)}}
+.f-feel{border-color:var(--feel)!important;background:color-mix(in srgb,var(--feel) 16%,transparent)}
+.f-char{border-color:var(--char)!important;background:color-mix(in srgb,var(--char) 16%,transparent)}
+.f-place{border-color:var(--place)!important;background:color-mix(in srgb,var(--place) 16%,transparent)}
+.f-sci{border-color:var(--sci)!important;background:color-mix(in srgb,var(--sci) 16%,transparent)}
+.f-plot{border-color:var(--plot)!important;background:color-mix(in srgb,var(--plot) 16%,transparent)}
+.f-item{border-color:#3d7fff!important;background:color-mix(in srgb,#3d7fff 16%,transparent)}.f-sky{border-color:#38b6ff!important;background:color-mix(in srgb,#38b6ff 16%,transparent)}
+.go{display:block;margin:14px auto 4px;padding:14px 34px;border-radius:999px;background:var(--night);color:var(--moon);font:800 24px 'Baloo 2',sans-serif}
+.go[disabled]{opacity:.35;cursor:default}
+.tabs{display:flex;gap:8px;margin:14px 0 10px}
+.tab{flex:1;padding:8px 0;border-radius:18px;font-size:30px;border:3px solid transparent;background:var(--card)}
+.tab[aria-selected="true"]{border-color:var(--ink)}
+.tray{display:grid;gap:10px}
+.tile{aspect-ratio:1.25;border-radius:22px;font-size:clamp(34px,10vw,60px);border:3px solid;display:grid;place-items:center;position:relative;touch-action:manipulation}
+.tile:active{transform:scale(.94)}.tile span{position:absolute;bottom:3px;font:700 12px Nunito,sans-serif;color:var(--mut)}
+.story{text-align:center}.strip{font-size:38px;letter-spacing:4px}.story h2{font-size:28px;margin:4px 0 8px}
+.text{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:18px;font-size:21px;line-height:1.7;text-align:left}
+.a0 .text{font-size:28px;line-height:1.6}.a2 .text{font-size:19px}
+.w.on{background:var(--moon);color:#2a2354;border-radius:6px;padding:0 3px}.s{color:var(--mut)}.s.cur{color:var(--ink)}
+.wave{display:flex;gap:5px;justify-content:center;align-items:center;height:48px;margin:14px 0}
+.wave i{width:8px;height:12px;border-radius:5px;background:var(--char)}.wave.live i{animation:bar .9s ease-in-out infinite}
+.wave.live i:nth-child(2n){animation-delay:.2s;background:var(--place)}.wave.live i:nth-child(3n){animation-delay:.4s;background:var(--feel)}
+@keyframes bar{50%{height:44px}}
+@media (prefers-reduced-motion:reduce){.wave.live i,.slot.full{animation:none}.wave.live i{height:30px}}
+.ctl{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.cb{width:72px;height:72px;border-radius:50%;background:var(--night);color:var(--moon);font-size:30px}.cb.alt{background:var(--card);border:3px solid var(--line);color:var(--ink)}
+.faces{display:flex;gap:16px;justify-content:center;margin-top:14px;font-size:44px}
+.faces button{border-radius:50%;padding:2px 6px;border:3px solid transparent}.faces button[aria-pressed="true"]{border-color:var(--char)}
+.row{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:14px;flex-wrap:wrap}
+.panel{position:fixed;inset:0;background:var(--bg);z-index:20;overflow:auto;padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px))}.panel .in{max-width:760px;margin:0 auto}
+.panel label{display:block;margin:10px 0 4px;font-weight:700;font-size:15px}
+.panel input[type=text],.panel textarea{width:100%;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:12px 0}
+.stat{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px}.stat b{display:block;font:800 24px 'Baloo 2',sans-serif}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.lock{position:fixed;inset:0;z-index:30;background:var(--night);color:var(--moon);display:grid;place-items:center;text-align:center;padding:20px}
+[hidden]{display:none!important}
+/* polish */
+.lq.e{direction:ltr;unicode-bidi:isolate}.gr{display:grid;gap:6px;max-width:300px;margin:12px auto;direction:ltr}.gc{aspect-ratio:1;border-radius:14px;background:var(--card);border:2px solid var(--line);display:grid;place-items:center;font-size:30px}.prog{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;min-height:48px;direction:ltr;margin:8px 0}.prog span{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:6px 10px;font-size:20px}.rs{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px;margin:12px 0;text-align:center}.rs .e{font-size:44px}.mrow{margin:10px 0;text-align:center}.mrow .small{display:block;font-weight:700}.lq{animation:pop .3s}.lq{font-size:21px;font-weight:800;text-align:center;margin:12px 0}.lq.e{font-size:42px;letter-spacing:6px}.lo{display:block;width:100%;margin:8px 0;font-size:19px;padding:14px;text-align:center}.lo.big{font-size:38px}.lo.ok{border-color:var(--place);background:color-mix(in srgb,var(--place) 20%,transparent)}.lo.no{border-color:var(--feel)}.fb{margin:10px 0;text-align:center;font-weight:700}
+body{background:radial-gradient(900px 420px at 50% -100px,color-mix(in srgb,var(--char) 24%,transparent),transparent),radial-gradient(600px 320px at 100% 30%,color-mix(in srgb,var(--feel) 12%,transparent),transparent),var(--bg);background-attachment:fixed}
+header{padding:10px 0 14px;border-bottom:1px solid var(--line);margin-bottom:6px}header h1{font-size:28px;letter-spacing:.3px}
+.pill{box-shadow:0 3px 0 var(--line);transition:transform .15s,box-shadow .15s}.pill:hover{transform:translateY(-1px)}.pill:active{transform:translateY(2px);box-shadow:none}
+.pill[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.age{box-shadow:0 12px 28px -14px color-mix(in srgb,var(--char) 60%,transparent);transition:transform .2s,border-color .2s}.age:hover{transform:translateY(-3px);border-color:var(--char)}
+.age i{display:grid;place-items:center;width:84px;height:84px;border-radius:24px;font-size:48px;background:color-mix(in srgb,var(--char) 14%,transparent)}
+.board{box-shadow:0 16px 36px -20px color-mix(in srgb,var(--ink) 55%,transparent)}.slot{background:color-mix(in srgb,var(--line) 28%,transparent)}
+.tabs{background:var(--card);border:2px solid var(--line);border-radius:26px;padding:6px}.tab{background:transparent;border-radius:20px;transition:background .15s}.tab[aria-selected="true"]{background:color-mix(in srgb,var(--char) 22%,transparent);border-color:var(--char)}
+.tile{box-shadow:0 5px 0 color-mix(in srgb,var(--ink) 14%,transparent);transition:transform .12s,box-shadow .12s}.tile:hover{transform:translateY(-2px)}.tile:active{transform:translateY(3px) scale(.97);box-shadow:none}
+.go{background:linear-gradient(135deg,var(--char),var(--plot));color:#fff;box-shadow:0 14px 28px -10px color-mix(in srgb,var(--plot) 70%,transparent);transition:transform .15s}.go:not([disabled]):hover{transform:translateY(-2px)}
+.story .text{box-shadow:0 16px 36px -20px color-mix(in srgb,var(--ink) 55%,transparent)}.strip{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:10px 14px;display:inline-block;max-width:100%}
+.cb{background:linear-gradient(135deg,var(--char),var(--plot));color:#fff;box-shadow:0 8px 18px -8px color-mix(in srgb,var(--char) 80%,transparent)}.cb.alt{background:var(--card);color:var(--ink);box-shadow:0 3px 0 var(--line)}
+.lock{background:radial-gradient(circle at 20% 20%,#3b3590,transparent 40%),radial-gradient(circle at 80% 70%,#5b3a8f,transparent 40%),var(--night)}
+.stat,.panel input[type=text],.panel textarea{box-shadow:0 2px 0 var(--line)}
+</style>
+<meta name="theme-color" content="#2a2354">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Neurokey"><meta name="description" content="Pick pictures, hear a story. Stories and AI skills for children aged 3 to 11.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
+</head>
+<body>
+<div class="wrap" id="app">
+<header><h1>🌙 Neurokey</h1><span><button class="pill" id="labBtn">🤖 AI Lab</button> <button class="pill" id="langBtn">🌍 العربية</button> <button class="pill" id="plansBtn">⭐ Plans</button> <button class="pill" id="chg" hidden>🔄 Age</button> <button class="pill" id="openAdult">For adults</button></span></header>
+
+<section id="home">
+  <p class="small" style="text-align:center">Grown-up: choose the child's age group. Each group has its own pictures, board size and story style.</p>
+  <div class="cards" id="ages"></div>
+</section>
+
+<section id="build" hidden>
+  <div class="modes" id="modes"></div>
+  <div id="opts"></div>
+  <div class="board" id="board" aria-label="Story board"></div>
+  <button class="go" id="go" disabled></button>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="tray" id="tray"></div>
+  <p class="small" id="hint" style="text-align:center"></p>
+</section>
+
+<section id="out" class="story" hidden>
+  <div class="strip" id="strip"></div><h2 id="title"></h2><p id="combo" class="small" style="font-weight:700"></p>
+  <div class="text" id="text" aria-live="polite"></div>
+  <div class="wave" id="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="ctl"><button class="cb" id="pp" aria-label="Pause or play">⏸</button><button class="cb alt" id="rp" aria-label="Play again">🔁</button><button class="cb alt" id="nw" aria-label="New one">🧩</button></div>
+  <p class="small" id="note"></p>
+  <div id="quiz"></div>
+  <div class="faces" id="faces" hidden><button data-r="1" aria-label="Okay">😐</button><button data-r="2" aria-label="Liked it">🙂</button><button data-r="3" aria-label="Loved it">😍</button></div>
+  <div class="row"><button class="pill" id="drama" aria-pressed="true">🎭 Dramatic</button> <button class="pill" id="timer">🌙 Sleep timer: off</button></div>
+</section>
+</div>
+
+<section id="lab" hidden class="wrap">
+ <h2 style="text-align:center">🤖 AI Lab</h2>
+ <p class="small" style="text-align:center">Skills for growing up with AI. Works without internet. Grown-ups: talk about each answer together.</p>
+ <div class="modes" id="labTabs"></div><div class="modes" id="labLv"></div><div id="labMain"></div><div id="msnMain"></div>
+ <div class="row"><button class="pill" id="labBack">← Back</button><button class="pill" id="labSnd" aria-label="Sound on or off">🔊</button></div>
+</section>
+<section id="plans" hidden class="wrap">
+ <h2 style="text-align:center">⭐ Plans</h2>
+ <p class="small" style="text-align:center">Placeholder screen for testing. Prices are planning assumptions. No payment is taken and no card details are collected.</p>
+ <p id="pmsg" class="small" style="text-align:center;font-weight:700"></p>
+ <div class="cards" id="pcards"></div>
+ <div id="gate" class="row" hidden><label for="gq">Grown-up check: what is 7 + 5?</label><input type="text" id="gq" inputmode="numeric" style="width:90px;padding:8px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit"><button class="pill" id="gok">Continue</button></div>
+ <p id="pdone" class="small" style="text-align:center"></p><p id="pused" class="small" style="text-align:center"></p>
+ <div class="row"><button class="pill" id="pback">Back to playing (test mode)</button></div>
+</section>
+<div class="panel" id="adult" hidden><div class="in">
+  <div class="row" style="justify-content:space-between;margin:0"><h2>For adults</h2><button class="pill" id="closeAdult">Close</button></div>
+  <p class="small">Test sessions use a participant code, never a child's name. Only tiles chosen, timings, reaction and your notes are saved, in this browser only. Get parent or carer consent first, and check whether your university requires ethics approval.</p>
+  <label for="code">Participant code</label><input type="text" id="code" placeholder="P01">
+  <label><input type="checkbox" id="consent"> Parent or carer consent recorded</label>
+  <label for="notes">Observer notes for the latest session</label><textarea id="notes" rows="3"></textarea>
+  <div class="stats" id="stats"></div><div class="tw"><table id="tbl"></table></div>
+  <h3 style="margin:18px 0 6px">AI Lab progress (this device)</h3><div class="tw"><table id="labrep"></table></div><p class="small" id="labsum"></p>
+  <div class="row" style="justify-content:flex-start"><button class="pill" id="exp">Save CSV</button><button class="pill" id="clr">Clear all data</button></div>
+  <textarea id="csv" rows="6" hidden readonly style="margin-top:10px"></textarea>
+</div></div>
+<div class="lock" id="lock" hidden><div><div style="font-size:90px">🌙</div><h2 style="font-size:40px">Goodnight</h2><p>Sleep timer finished.</p><button class="pill" id="unlock" style="color:#2a2354">Unlock (adult)</button></div></div>
+
+<script>
+/* Every picture is a system emoji: no image files to download, so the whole app loads as one small file. */
+const R={happy:['😊','happy','happy'],surprised:['😲','surprised','surprised'],sad:['😢','sad','a little sad'],brave:['💪','brave','brave'],sleepy:['😴','sleepy','sleepy'],loving:['🥰','loving','full of love'],curious:['🤔','curious','curious'],excited:['🥳','excited','excited'],
+dragon:['🐉','dragon'],unicorn:['🦄','unicorn'],fairy:['🧚','fairy'],tortoise:['🐢','tortoise'],bear:['🐻','bear'],fox:['🦊','fox'],owl:['🦉','owl'],robot:['🤖','robot'],whale:['🐋','whale'],
+castle:['🏰','castle'],volcano:['🌋','volcano'],sea:['🌊','sea'],forest:['🌲','forest'],mountain:['🏔️','mountain'],island:['🏝️','island'],space:['🪐','space'],farm:['🏡','farm'],
+telescope:['🔭','telescope'],mixing:['🧪','mixing'],numbers:['🔢','numbers'],globe:['🌍','globe'],moon:['🌙','moon'],seed:['🌱','seed'],rainbow:['🌈','rainbow'],magnet:['🧲','magnet'],
+calm:['😌','calm','calm'],penguin:['🐧','penguin'],octopus:['🐙','octopus'],elephant:['🐘','elephant'],butterfly:['🦋','butterfly'],desert:['🏜️','desert'],lake:['🏞️','lake'],city:['🌆','city'],microscope:['🔬','microscope'],energy:['⚡','electricity'],treasure:['💎','treasure','treasure to find'],door:['🗝️','secret door','a secret door to open'],
+mystery:['🔍','mystery','a mystery to solve'],quest:['🗺️','quest','a quest to finish'],puzzle:['🧩','puzzle','a puzzle to crack'],team:['🤝','teamwork','a job that needed teamwork']};
+const FACT={telescope:['A telescope makes far things look close.','A telescope gathers light, so faint stars and planets look bigger and brighter.'],mixing:['Mixing can make new things, like new colours.','Some mixtures react and make something new, like baking soda and vinegar fizzing.'],numbers:['Counting tells us how many.','Adding joins groups together: 3 + 4 = 7. Can you work out 6 + 5?'],globe:['Earth is our home, and most of it is water.','About 70 percent of Earth is covered by ocean, and its tilt gives us the seasons.'],moon:['The moon is far away and glows at night.','The moon reflects sunlight, and it takes about a month to travel around Earth.'],seed:['Seeds need water and sun to grow.','Seeds sprout with water, warmth and air, then the plant makes food from sunlight.'],rainbow:['Rainbows have lots of colours.','Raindrops split sunlight into red, orange, yellow, green, blue, indigo and violet.'],magnet:['Magnets stick to some metal things.','Magnets pull on iron and steel, and every magnet has a north and a south end.'],microscope:['A microscope shows tiny things.','A microscope magnifies tiny things, like the cells that make up every living thing.'],energy:['Electricity makes lights glow.','Electricity is moving energy that powers lights, phones and machines, and lightning is a giant natural spark.']};
+const OUT={castle:'build a den or sandcastle and guard it',volcano:'make a fizzy volcano outside with baking soda and vinegar',sea:'find a puddle or stream and float leaf boats',forest:'go on a leaf hunt and find three different leaves',mountain:'find the highest hill nearby and spot faraway things',island:'make an island from a rug and invent who lives there',space:'at dusk, look up and spot the moon or the first star',farm:'visit a park or garden and find five different plants',desert:'trace your shadow with chalk at midday, then again later',lake:'sit by a pond with a grown-up and count what moves',city:'go on a shape hunt and spot circles, squares and triangles'};
+const AGES={tiny:{n:'3–4',icon:'🐣',d:'Big pictures, short and repeating stories',slots:4,min:2,cols:2,lv:0,len:'5 to 6 sentences, each under 8 words, very simple words',cats:{feel:['happy','sleepy','loving','surprised','calm'],char:['bear','fox','tortoise','unicorn','dragon','fairy','penguin','butterfly','elephant'],place:['forest','sea','farm','castle','lake'],sci:['moon','seed','rainbow','magnet']}},
+mid:{n:'5–7',icon:'🚀',d:'Stories, facts and activities',slots:6,min:3,cols:3,lv:1,len:'7 to 8 sentences, each under 14 words, simple words',cats:{feel:['happy','sad','brave','sleepy','loving','surprised','calm','curious'],char:['dragon','unicorn','fairy','tortoise','bear','fox','owl','penguin','octopus','butterfly','elephant'],place:['castle','volcano','sea','forest','mountain','island','desert','lake','farm'],sci:['telescope','mixing','numbers','globe','moon','seed','rainbow','magnet','microscope']}},
+big:{n:'8–11',icon:'🧭',d:'Plots, puzzles and curriculum topics',slots:8,min:4,cols:4,lv:2,len:'9 to 10 sentences, each 18 to 19 words long, richer vocabulary',cats:{feel:['curious','brave','excited','sad','surprised','loving','calm'],char:['robot','owl','fox','dragon','whale','fairy','bear','unicorn','penguin','octopus','elephant','butterfly'],place:['space','mountain','island','sea','forest','castle','volcano','farm','desert','lake','city'],sci:['telescope','mixing','numbers','globe','moon','seed','rainbow','magnet','microscope','energy'],plot:['mystery','quest','puzzle','team','treasure','door']}}};
+const COMBO={'dragon|castle':['🐉🏰','The dragon’s castle','The dragon guarded the castle gates, and tiny sparks of light danced around its nose!'],'dragon|volcano':['🐉🌋','The dragon’s cave','Deep inside the volcano, the dragon found a warm, glowing cave!'],'dragon|mountain':['🐉🏔️','Dragon peak','The dragon swooped over the mountain, wings wide against the stars!'],'fairy|forest':['🧚🌲','The sparkling forest','The fairy’s wings lit up every tree with silver sparkles!'],'unicorn|mountain':['🦄🏔️','Unicorn climb','The unicorn galloped up the mountain, mane shining like a comet!'],'tortoise|sea':['🐢🌊','The singing sea','The tortoise paddled across the sea, slow and steady, singing to the waves.'],'bear|forest':['🐻🌲','The sleepy forest','The bear padded through the forest, sniffing the sweet night air.'],'robot|space':['🤖🪐','Robot in space','The robot floated past a hundred stars, beeping happily at every one!'],'whale|sea':['🐋🌊','The whale’s song','The whale sang a deep, wonderful song that rolled across the whole sea!'],'owl|forest':['🦉🌲','The owl’s watch','The owl’s big eyes glowed softly as it watched over the sleeping forest.'],'penguin|sea':['🐧🌊','Penguin splash','The penguin slid down the ice and splashed into the sea!'],'octopus|sea':['🐙🌊','The juggling octopus','The octopus waved eight arms and juggled eight shiny shells!'],'elephant|desert':['🐘🏜️','Desert march','The elephant marched across the golden desert, trunk held high!'],'butterfly|lake':['🦋🏞️','Butterfly lake','The butterfly danced above the lake, painting it with colours!'],'fairy|castle':['🧚🏰','The fairy tower','The fairy fluttered to the tallest tower and sprinkled it with starlight!'],'fox|forest':['🦊🌲','The clever fox','The fox slipped through the trees, quick as a whisper!']};
+function combo(o){for(const c of o.char)for(const p of o.place){const x=COMBO[c+'|'+p];if(x)return{e:x[0],t:x[1],l:x[2]}}return null}
+Object.assign(R,{balloon:['🎈','balloon'],train:['🚂','train'],bike:['🚲','bike'],kite:['🪁','kite'],book:['📚','book'],paint:['🎨','paints'],ball:['⚽','ball'],teddy:['🧸','teddy'],guitar:['🎸','guitar'],boat:['⛵','boat'],rocket:['🚀','rocket'],drum:['🥁','drum'],sunny:['☀️','sunny'],rainy:['🌧️','rainy'],snowy:['❄️','snowy'],windy:['💨','windy'],starry:['🌟','starry'],foggy:['🌫️','foggy']});
+Object.assign(AGES.tiny.cats,{item:['balloon','train','kite','teddy','ball','book'],sky:['sunny','rainy','starry','snowy']});
+Object.assign(AGES.mid.cats,{item:['balloon','train','kite','teddy','ball','book','bike','paint','boat','guitar'],sky:['sunny','rainy','starry','snowy','windy','foggy']});
+Object.assign(AGES.big.cats,{item:['balloon','train','kite','teddy','ball','book','bike','paint','boat','guitar','rocket','drum'],sky:['sunny','rainy','starry','snowy','windy','foggy']});
+/* 12 tiles per category for every age band */
+Object.assign(R,{silly:['🤪','silly','silly'],shy:['🙈','shy','a little shy'],proud:['😎','proud','proud'],giggly:['😆','giggly','giggly'],cosy:['☺️','cosy','cosy'],hopeful:['🤞','hopeful','hopeful'],
+rabbit:['🐰','rabbit'],cat:['🐱','cat'],puppy:['🐶','puppy'],duck:['🦆','duck'],
+beach:['🏖️','beach'],cave:['🕳️','cave'],garden:['🌻','garden'],meadow:['🌼','meadow'],playground:['🛝','playground'],jungle:['🌴','jungle'],
+water:['💧','water'],sound:['🔔','sound'],bee:['🐝','bees'],rock:['🪨','rocks'],gravity:['🍎','gravity'],light:['💡','light'],
+rescue:['🛟','rescue','a rescue to carry out'],race:['🏁','race','a race to win'],lost:['📍','lost','a lost friend to find'],invent:['🛠️','invention','an invention to build'],secret:['🤫','secret','a secret to keep'],party:['🎉','party','a party to plan'],
+cake:['🎂','cake'],umbrella:['☂️','umbrella'],hat:['🎩','hat'],lantern:['🏮','lantern'],
+cloudy:['☁️','cloudy'],sunrise:['🌅','sunrise'],sunset:['🌇','sunset'],moonlit:['🌕','moonlit'],frosty:['🥶','frosty'],stormy:['⛈️','stormy'],shooting:['🌠','shooting stars']});
+Object.assign(FACT,{water:['Rain falls from clouds and fills puddles.','Water travels in a cycle: it evaporates, forms clouds, then falls again as rain or snow.'],sound:['Sounds are made when things shake.','Sound is made by vibrations that travel through the air to our ears.'],bee:['Bees visit flowers and help them grow.','Bees carry pollen from flower to flower, which helps plants make seeds and fruit.'],rock:['Rocks can be big, small, rough or smooth.','Rocks form in different ways, and over millions of years wind and water wear them into soil.'],gravity:['Gravity pulls things down to the ground.','Gravity is the force that pulls objects towards Earth, which is why things fall when you drop them.'],light:['Light helps us see.','Light travels in straight lines, so when something blocks it we get a shadow.']});
+Object.assign(OUT,{beach:'build a sandcastle or a pebble pattern and look for shells',cave:'build a blanket cave indoors and tell stories with a torch',meadow:'lie on the grass and spot shapes in the clouds',garden:'look under leaves with a grown-up and count the tiny creatures',playground:'invent a new game and teach it to a friend',jungle:'hunt for the biggest leaf and explore like a jungle adventurer'});
+AGES.tiny.cats={feel:['happy','sleepy','loving','surprised','calm','excited','silly','shy','giggly','cosy','proud','curious'],char:['bear','fox','tortoise','unicorn','dragon','fairy','penguin','butterfly','elephant','rabbit','duck','puppy'],place:['forest','sea','farm','castle','lake','beach','meadow','garden','playground','mountain','island','jungle'],sci:['moon','seed','rainbow','magnet','water','sound','bee','rock','gravity','light','globe','mixing'],item:['balloon','train','kite','teddy','ball','book','cake','umbrella','boat','drum','hat','lantern'],sky:['sunny','rainy','starry','snowy','windy','foggy','cloudy','sunrise','sunset','moonlit','frosty','shooting']};
+AGES.mid.cats={feel:['happy','sad','brave','sleepy','loving','surprised','calm','curious','excited','silly','shy','proud'],char:['dragon','unicorn','fairy','tortoise','bear','fox','owl','penguin','octopus','butterfly','elephant','cat'],place:['castle','volcano','sea','forest','mountain','island','desert','lake','farm','beach','cave','jungle'],sci:['telescope','mixing','numbers','globe','moon','seed','rainbow','magnet','microscope','water','sound','bee'],item:['balloon','train','kite','teddy','ball','book','bike','paint','boat','guitar','cake','umbrella'],sky:['sunny','rainy','starry','snowy','windy','foggy','cloudy','sunrise','sunset','moonlit','stormy','shooting']};
+AGES.big.cats={feel:['curious','brave','excited','sad','surprised','loving','calm','happy','proud','hopeful','shy','silly'],char:['robot','owl','fox','dragon','whale','fairy','bear','unicorn','penguin','octopus','elephant','butterfly'],place:['space','mountain','island','sea','forest','castle','volcano','farm','desert','lake','city','cave'],sci:['telescope','mixing','numbers','globe','moon','seed','rainbow','magnet','microscope','energy','gravity','light'],plot:['mystery','quest','puzzle','team','treasure','door','rescue','race','lost','invent','secret','party'],item:['balloon','train','kite','teddy','ball','book','bike','paint','boat','guitar','rocket','drum'],sky:['sunny','rainy','starry','snowy','windy','foggy','cloudy','sunrise','sunset','moonlit','stormy','shooting']};
+const CI={feel:'💗',char:'🐉',place:'🏰',sci:'🔭',plot:'🗺️',item:'🎒',sky:'⛅'};
+const GEN=[['Adventure','🧭'],['Mystery','🔍'],['Fantasy','🪄'],['Friendship','🤝'],['Space','🚀'],['Nature','🌿'],['Funny','😂'],['Courage','🦁']];
+const LONG={tiny:'Very short sentences of 5 to 8 words, lots of repetition and sound words.',mid:'Simple, lively sentences with humour and some dialogue.',big:'Richer vocabulary, sentences of 12 to 19 words, a clear problem, suspense and a satisfying resolution.'};
+const YL=['Reception','Year 1','Year 2','Year 3','Year 4','Year 5','Year 6'];
+/* Each subject: [icon, Reception, Y1..Y6]; topics separated by | (England National Curriculum). */
+const CUR={Maths:['🔢','Counting to 10|Shapes and patterns|More and less','Numbers to 100|Add and subtract within 20|Halves and quarters','Place value to 100|2, 5 and 10 times tables|Telling the time','3, 4 and 8 times tables|Fractions of amounts|Right angles and shapes','Times tables to 12 x 12|Decimals and tenths|Area and perimeter','Fractions, decimals and percentages|Long multiplication|Angles and shapes','Ratio and proportion|Introduction to algebra|Averages and the mean'],
+English:['📖','Letter sounds (phonics)|Writing my name|Rhyming','Phonics and blending|Writing a sentence|Capital letters and full stops','Nouns, verbs and adjectives|Commas in lists|Story writing','Conjunctions|Paragraphs|Prefixes and suffixes','Fronted adverbials|Direct speech punctuation|Apostrophes','Relative clauses|Brackets and commas for extra information|Persuasive writing','Active and passive voice|Formal and informal writing|Semi-colons and colons'],
+Science:['🔬','Plants and animals around us|Weather and seasons|Our senses','Animals including humans|Everyday materials|Seasonal changes','Living things and habitats|Uses of materials|Plants growing','Rocks and soils|Light and shadows|Forces and magnets','States of matter|Sound|Electric circuits','Earth, sun and moon|Gravity and friction|Life cycles','Evolution and inheritance|Light and how we see|The circulatory system'],
+Geography:['🌍','My local area|Maps and pictures|Weather','The UK and its four countries|Continents and oceans|Hot and cold places','The seven continents|Compass directions|Fieldwork in my school','Volcanoes and earthquakes|Rivers|Settlements','Europe and its countries|Climate zones|Latitude and longitude','Mountains|Trade and resources|North America','Biomes and ecosystems|Map grid references|Human impact on Earth'],
+History:['🏛️','Then and now|My family history|Old and new toys','Changes in living memory|Toys in the past|Famous people','The Great Fire of London|Florence Nightingale|Local history','Stone Age to Iron Age Britain|Ancient Egypt|Skara Brae','Roman Britain|Anglo-Saxons|Vikings','Ancient Greece|The Maya|A local history study','Victorian Britain|World War II on the home front|Crime and punishment through time'],
+Computing:['💻','Using a tablet safely|Following instructions|Patterns','What is an algorithm?|Programming a floor robot|Staying safe online','Debugging simple programs|Collecting data|Using technology safely','Sequences and repetition|Email safety|Typing skills','Loops and conditions|How the internet works|Digital creativity','Variables|Searching the web wisely|Spreadsheets','Writing a program|How networks work|Online safety and respect'],
+Art:['🎨','Mixing colours|Printing with shapes|Drawing faces','Primary and secondary colours|Drawing with pencils|Clay shapes','Texture and collage|Portraits|Van Gogh','Cave painting|Sketching with shading|Patterns in nature','Perspective|Mosaics|Sculpture','Still life|Printmaking|Monet','Portrait detail|Street art|Architecture'],
+Music:['🎵','Beat and rhythm|Loud and quiet|Singing songs','Pulse and rhythm|High and low sounds|Percussion instruments','Tempo|Reading simple notation|Singing in rounds','Pitch and melody|Recorder notes|Instrument families','Crotchets and quavers|Composing a melody|Folk music','Harmony|Musical styles|Dynamics','Verse and chorus|Composing with layers|Music from other cultures'],
+Wellbeing:['💚','Feelings and friends|Washing hands|Sharing and taking turns','Healthy foods|Being kind|Keeping safe','Sleep and rest|Solving friendship problems|Money: needs and wants','Teamwork|Healthy teeth and eating|Road safety','Managing feelings|Bullying and getting help|Saving money','Growing and changing|Respect and equality|First aid basics','Moving to secondary school|Mental wellbeing|Online and media safety']};
+let G='Adventure',SUB='Maths',YR=2,TI=0;
+const topics=()=>CUR[SUB][YR+1].split('|'),minT=()=>M==='lesson'?0:ag().min;
+const sp=t=>(String(t).replace(/\s+/g,' ').match(/[^.!?؟።፧]+[.!?؟።፧]+["”]?|[^.!?؟።፧]+$/g)||[]).map(x=>x.trim()).filter(Boolean);
+const MODES={story:{i:'🌙',t:'Story',ai:'a gentle bedtime story that ends with the character asleep'},learn:{i:'🔬',t:'Learn',ai:'a short, friendly explainer of the facts given, ending with one question for the child'},out:{i:'🌳',t:'Outdoors',ai:'a safe outdoor activity for a child with a grown-up, explained step by step'},long:{i:'📖',t:'Long story',ai:''},lesson:{i:'🎓',t:'Lessons',ai:''}};
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])),cap=s=>s[0].toUpperCase()+s.slice(1);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let A=null,M='story',cat='feel',board=[],t0=0,tFirst=null,rec=null,sents=[],run=0,idx=0,paused=false,tm=null,timerMode=0,timerEnd=0,done=0,sample=null;
+let sessions=store.get('nk_sessions',[]),meta=store.get('nk_meta',{code:'P01',consent:false});
+const ag=()=>AGES[A],catOf=id=>Object.keys(ag().cats).find(k=>ag().cats[k].includes(id));
+function show(s){['home','build','out','plans','lab'].forEach(x=>$(x).hidden=x!==s);$('chg').hidden=s==='home';document.body.className=A?'a'+ag().lv:''}
+
+$('ages').innerHTML=Object.entries(AGES).map(([k,a])=>`<button class="age" data-k="${k}"><i>${a.icon}</i><span><b>Ages ${a.n}</b><span class="small">${a.d}</span></span></button>`).join('');
+$('ages').onclick=e=>{const b=e.target.closest('.age');if(b){A=b.dataset.k;YR={tiny:0,mid:2,big:5}[A];TI=0;cat='feel';reset();show('build');draw()}};
+$('chg').onclick=()=>{stop();A=null;show('home')};
+function reset(){board=[];tFirst=null;t0=Date.now();rec=null}
+function draw(){const a=ag();
+ $('modes').innerHTML=Object.entries(MODES).map(([k,m])=>`<button class="pill" data-m="${k}" aria-pressed="${k===M}">${m.i} ${m.t}</button>`).join('');
+ opts();$('go').textContent='✨ Make it';$('hint').textContent=`Tap pictures to add them (pick at least ${a.min}, up to ${a.slots}). Tap a picture on the board to remove it.`;
+ $('board').style.gridTemplateColumns=`repeat(${a.cols},1fr)`;$('tray').style.gridTemplateColumns=`repeat(${a.cols===2?2:a.cols},1fr)`;
+ $('tabs').innerHTML=Object.keys(a.cats).map(k=>`<button class="tab" role="tab" aria-selected="${k===cat}" data-k="${k}" aria-label="${k}">${CI[k]}</button>`).join('');
+ $('tray').innerHTML=a.cats[cat].map(id=>`<button class="tile f-${cat}" data-id="${id}" aria-label="${R[id][1]}">${R[id][0]}<span>${R[id][1]}</span></button>`).join('');
+ $('board').innerHTML=Array.from({length:a.slots},(_,i)=>{const id=board[i];return id?`<button class="slot full f-${catOf(id)}" data-i="${i}" aria-label="Remove ${R[id][1]}">${R[id][0]}</button>`:'<div class="slot"></div>'}).join('');
+ $('go').disabled=board.length<minT()}
+$('modes').onclick=e=>{const b=e.target.closest('[data-m]');if(b){M=b.dataset.m;draw()}};
+$('tabs').onclick=e=>{const b=e.target.closest('.tab');if(b){cat=b.dataset.k;draw()}};
+$('tray').onclick=e=>{const b=e.target.closest('.tile');if(!b||board.length>=ag().slots)return;if(tFirst===null)tFirst=Date.now()-t0;board.push(b.dataset.id);draw()};
+$('board').onclick=e=>{const b=e.target.closest('.slot.full');if(b){board.splice(+b.dataset.i,1);draw()}};
+
+const BAD=/\b(die|died|dead|death|kill|blood|hurt|scary|monster|ghost|fight|gun|knife|afraid|nightmare)\b/i;
+const list=a=>{a=a.map(x=>'the '+x);return a.length>1?a.slice(0,-1).join(', ')+' and '+a.slice(-1):a[0]};
+function tpl(o){const cb=combo(o),lv=ag().lv,C=o.char.length?list(o.char.map(i=>R[i][1])):'a little firefly',c0=cap(C),P=o.place.length?'the '+R[o.place[0]][1]:'a quiet hill',F=o.feel.length?R[o.feel[0]][2]:'calm',f=o.sci.map(i=>FACT[i][lv?1:0]),pl=o.plot.length?R[o.plot[0]][2]:'an adventure to begin',ch=o.char[0]?cap(R[o.char[0]][1]):'Little firefly';
+ if(M==='learn'){const q=['Can you find something round today?','Can you spot one of these things today?','Challenge: find an example near you and explain it to a grown-up.'][lv];
+  return{title:'Did you know?',sentences:[`${c0} went to ${P} to learn.`,...(f.length?f:['Looking closely helps us learn.']),q,`Well done, ${C}!`]}}
+ if(M==='out'){const act=o.place.length?OUT[o.place[0]]:'take a walk and look for three interesting things';
+  return{title:'Outdoor adventure',sentences:[`Today, you can ${act}.`,'Ask a grown-up to come with you.',...(f.length?['Think about this: '+f[0]]:[]),['Count what you find.','Take a photo or draw what you find.','Make a list and compare it with a friend.'][lv]]}}
+ const T=ch+(lv==2?'’s big adventure':'’s bedtime story');
+ if(lv===0)return{title:T,sentences:[`Once, ${C} lived near ${P}.`,`Oh! ${c0} felt ${F}!`,f.length?'Look! '+f[0]:'Look! The sky was soft.',cb?cb.l:`${c0} walked, slow and soft.`,`${c0} yawned. Night night.`]};
+ if(lv===1)return{title:T,sentences:[`Once upon a time, ${C} lived near ${P}.`,`One evening, something exciting happened! ${c0} felt ${F}!`,f.length?`Suddenly, ${C} discovered a secret: ${f[0]}`:'Suddenly, the sky glowed pink and gold!',cb?cb.l:`Slowly, ${C} walked all around ${P}.`,`"What a night!" whispered ${C}.`,`${c0} gave a big, sleepy yawn.`,`Goodnight, ${C}. Sweet dreams.`]};
+ return{title:T,sentences:[`Near ${P}, ${C} found ${pl}!`,`${c0} felt ${F}, but there was no time to waste.`,'The air hummed with suspense, and every single step suddenly felt important.',f.length?`Then came a clue: ${f[0]}`:'Then a tiny clue glittered in the dark.',cb?cb.l:`${c0} searched everywhere around ${P}, looking for the next missing piece.`,`"This is much harder than I thought!" cried ${C}.`,`But ${C} took a deep breath and refused to give up.`,f[1]?`Another clue helped: ${f[1]}`:'Slowly, the answer became clear!',`At last, the problem was solved, and a cheer echoed all around ${P}!`,`${c0} learned that patience and curiosity can change everything. Then, tired and proud, ${C} fell asleep under the stars.`]}}
+async function generate(o){
+ if(sample){try{const a=ag(),cb=combo(o),n=k=>o[k].map(i=>R[i][1]).join(', ')||'none';
+  const r=await sample.json(`You write for children aged ${a.n}. Task: ${MODES[M].ai}. Use ONLY these elements. Characters: ${n('char')}. Feelings: ${n('feel')}. Places: ${n('place')}. Ideas: ${n('sci')}. Plot: ${n('plot')}. Items: ${n('item')}. Weather: ${n('sky')}. Accurate facts you may use: ${o.sci.map(i=>FACT[i][a.lv?1:0]).join(' ')||'none'}. Rules: British English, kind and safe, ${a.len}.${M==='story'?' Tell it dramatically: vivid and suspenseful, with exclamations and a little character speech in quotes, then wind down to a calm, sleepy ending.':''}${cb?' Include this moment: '+cb.l:''} Nothing frightening or violent; outdoor activities must be safe and with a grown-up. Reply ONLY as JSON: {"title":"...","sentences":["..."]}`,{cache:false});
+  if(r&&Array.isArray(r.sentences)&&r.sentences.length>=3&&!BAD.test(r.title+' '+r.sentences.join(' ')))return{...r,src:'ai'}}catch(e){}}
+ return{...tpl(o),src:'template'}}
+$('go').onclick=async()=>{const a=ag();if(board.length<minT()||planGate())return;const g=$('go');g.disabled=true;g.textContent='✨ Thinking…';try{speechSynthesis.cancel();const pu=new SpeechSynthesisUtterance(' ');pu.volume=0;speechSynthesis.speak(pu)}catch(e){}
+ const o={feel:[],char:[],place:[],sci:[],plot:[],item:[],sky:[]};board.forEach(id=>o[catOf(id)].push(id));
+ const st=M==='long'?await longStory(o):M==='lesson'?await lesson(o):await generate(o);
+ rec={id:Date.now(),code:meta.code,consent:meta.consent,band:a.n,mode:M,tiles:board.join('|'),n:board.length,msFirst:tFirst,msStory:Date.now()-t0,src:st.src,done:false,pauses:0,replays:0,reaction:'',notes:''};
+ sessions.push(rec);store.set('nk_sessions',sessions);bump();
+ const cbs=combo(o);$('combo').textContent=cbs?`✨ Special scene unlocked: ${cbs.e} ${cbs.t}`:'';$('strip').textContent=board.map(id=>R[id][0]).join(' ');$('title').textContent=st.title;sents=st.sentences.map(String);
+ $('text').innerHTML=sents.map((s,i)=>`<span class="s" data-i="${i}">${[...s.matchAll(/\S+/g)].map(m=>`<span class="w" data-a="${m.index}" data-b="${m.index+m[0].length}">${esc(m[0])}</span>`).join(' ')}</span>`).join(' ');
+ $('faces').hidden=true;done++;$('quiz').innerHTML='';show('out');if(st.quiz)quiz(st.quiz);play();if(st.msg)$('note').textContent=st.msg};
+
+function hl(i,ci){document.querySelectorAll('.w.on').forEach(w=>w.classList.remove('on'));document.querySelectorAll('.s').forEach(s=>s.classList.toggle('cur',+s.dataset.i===i));const s=document.querySelector(`.s[data-i="${i}"]`);if(!s)return;if(sents.length>20&&i%3===0)s.scrollIntoView({block:'center',behavior:'smooth'});
+ if(ci<0){s.firstElementChild&&s.firstElementChild.classList.add('on');return}for(const w of s.children)if(ci>=+w.dataset.a&&ci<+w.dataset.b){w.classList.add('on');break}}
+const voice=()=>{const v=speechSynthesis.getVoices();if(LANG==='ar'||LANG==='am')return v.find(x=>LANG==='am'?/^am/i.test(x.lang):/^ar/i.test(x.lang));return v.find(x=>/en-GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))};
+function play(){stop();needTap=false;const my=++run;idx=0;paused=false;$('pp').textContent='⏸';$('note').textContent='';
+ const ok='speechSynthesis' in window&&window.SpeechSynthesisUtterance&&(LANG!=='am'||speechSynthesis.getVoices().some(x=>/^am/i.test(x.lang)));if(!ok)$('note').textContent='No voice on this device, so it shows without sound.';
+ (function next(){if(my!==run)return;if(idx>=sents.length)return finish();hl(idx,-1);$('wave').classList.add('live');
+  if(!ok){tm=setTimeout(()=>{idx++;next()},3200);return}
+  const u=new SpeechSynthesisUtterance(sents[idx]);window._u=u;u.onstart=()=>{started=true;clearTimeout(wd);if(needTap)return;$('note').textContent=''};const pr=prosody(sents[idx],idx,sents.length);u.rate=pr.r;u.pitch=pr.p;u.volume=pr.v;const v=voice();if(v)u.voice=v;if(LANG==='ar'||LANG==='am')u.lang=(v&&v.lang)||(LANG==='am'?'am-ET':'ar-SA');
+  u.onboundary=e=>{if(my===run&&e.name==='word')hl(idx,e.charIndex)};u.onend=u.onerror=()=>{if(my===run){idx++;tm=setTimeout(next,pr.d)}};speechSynthesis.speak(u);if(idx===0){started=false;clearTimeout(wd);wd=setTimeout(()=>{if(my===run&&!started){try{speechSynthesis.cancel()}catch(e){}run++;paused=true;needTap=true;$('pp').textContent='▶';$('wave').classList.remove('live');$('note').textContent='The voice did not start. Tap ▶ to hear the story.'}},2500)}})()}
+let DRAMA=true,started=false,wd=0,needTap=false;
+function prosody(s,i,n){const b=ag().lv?1:.85;let r=.85*b,p=.95,v=1,d=300;if(!DRAMA||!['story','long'].includes(M))return{r,p,v,d};d=450;
+ if(i===0){r=.75*b;p=.8;d=700}
+ if(/!["”]?$/.test(s)){r=.98*b;p=1.2}
+ if(/\?["”]?$/.test(s)){p=1.3;d=700}
+ if(/["“”]/.test(s)){p=1.35;r=.9*b}
+ if(/\b(suddenly|at last|then came)\b/i.test(s)){d=800;r=.95*b;p+=.05}
+ if(i>=n*.55&&i<n-2)r*=1.1;
+ if(i>=n-2){r=.65*b;p=.8;v=.75;d=900}
+ return{r:Math.min(r,1.4),p:Math.min(p,1.6),v,d}}
+function stop(){run++;clearTimeout(tm);clearTimeout(wd);try{speechSynthesis.cancel()}catch(e){}$('wave').classList.remove('live')}
+function finish(){$('wave').classList.remove('live');document.querySelectorAll('.w.on').forEach(w=>w.classList.remove('on'));if(rec){rec.done=true;store.set('nk_sessions',sessions)}$('faces').hidden=false;$('pp').textContent='▶';paused=true;checkTimer(true)}
+$('pp').onclick=()=>{if(!('speechSynthesis' in window))return;if(needTap){play();return}
+ if(!paused&&speechSynthesis.speaking){speechSynthesis.pause();paused=true;$('pp').textContent='▶';$('wave').classList.remove('live');if(rec)rec.pauses++}
+ else if(paused&&speechSynthesis.paused){speechSynthesis.resume();paused=false;$('pp').textContent='⏸';$('wave').classList.add('live')}
+ else if(idx>=sents.length){if(rec)rec.replays++;play()}};
+$('rp').onclick=()=>{if(rec){rec.replays++;store.set('nk_sessions',sessions)}$('faces').hidden=true;play()};
+$('nw').onclick=()=>{stop();reset();show('build');draw()};
+$('faces').onclick=e=>{const b=e.target.closest('button');if(!b||!rec)return;rec.reaction=+b.dataset.r;store.set('nk_sessions',sessions);[...$('faces').children].forEach(x=>x.setAttribute('aria-pressed',x===b))};
+
+$('timer').onclick=()=>{timerMode=(timerMode+1)%3;done=rec?1:0;timerEnd=timerMode==1?Date.now()+15*60000:0;$('timer').textContent='🌙 Sleep timer: '+['off','15 minutes','3 stories'][timerMode]};
+function checkTimer(end){if((timerMode==1&&Date.now()>=timerEnd)||(timerMode==2&&end&&done>=3)){stop();$('lock').hidden=false}}
+setInterval(()=>{if(timerMode==1)checkTimer(false)},5000);
+$('unlock').onclick=()=>{timerMode=0;$('timer').textContent='🌙 Sleep timer: off';$('lock').hidden=true};
+
+function stats(){const n=sessions.length,d=sessions.filter(s=>s.done).length,f=sessions.filter(s=>s.msFirst!=null),r=sessions.filter(s=>s.reaction),av=(a,fn)=>a.reduce((x,y)=>x+fn(y),0)/a.length;
+ $('stats').innerHTML=[['Sessions',n],['Heard to the end',n?Math.round(d/n*100)+'%':'-'],['Avg seconds to first tile',f.length?(av(f,s=>s.msFirst)/1000).toFixed(1):'-'],['Avg tiles used',n?av(sessions,s=>s.n).toFixed(1):'-'],['Avg reaction (1-3)',r.length?av(r,s=>s.reaction).toFixed(1):'-']].map(c=>`<div class="stat"><b>${c[1]}</b><span class="small">${c[0]}</span></div>`).join('');
+ $('tbl').innerHTML='<tr><th>Code</th><th>Age</th><th>Mode</th><th>Tiles</th><th>First tile (s)</th><th>Source</th><th>Finished</th><th>Reaction</th></tr>'+sessions.slice().reverse().map(s=>`<tr><td>${esc(s.code)}</td><td>${s.band}</td><td>${s.mode}</td><td>${esc(s.tiles.replace(/\|/g,', '))}</td><td>${s.msFirst!=null?(s.msFirst/1000).toFixed(1):'-'}</td><td>${s.src}</td><td>${s.done?'yes':'no'}</td><td>${['','😐','🙂','😍'][s.reaction||0]}</td></tr>`).join('');
+ const l=sessions[sessions.length-1];$('notes').value=l?l.notes:''}
+function csv(){const h=['code','consent','age_band','mode','tiles','n_tiles','ms_to_first_tile','ms_to_story','source','heard_to_end','pauses','replays','reaction','notes'],q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ return[h.join(',')].concat(sessions.map(s=>[s.code,s.consent,s.band,s.mode,s.tiles,s.n,s.msFirst,s.msStory,s.src,s.done,s.pauses,s.replays,s.reaction,s.notes].map(q).join(','))).join('\n')}
+$('openAdult').onclick=()=>{$('code').value=meta.code;$('consent').checked=meta.consent;stats();$('adult').hidden=false};
+$('closeAdult').onclick=()=>$('adult').hidden=true;
+['code','consent'].forEach(k=>$(k).onchange=()=>{meta={code:$('code').value.trim()||'P01',consent:$('consent').checked};store.set('nk_meta',meta)});
+$('notes').onchange=()=>{const l=sessions[sessions.length-1];if(l){l.notes=$('notes').value;store.set('nk_sessions',sessions)}};
+let clr=false;$('clr').onclick=()=>{if(!clr){clr=true;$('clr').textContent='Tap again to delete everything';return}sessions=[];store.set('nk_sessions',sessions);clr=false;$('clr').textContent='Clear all data';stats()};
+$('exp').onclick=async()=>{const d=csv();try{const dl=window.claude&&await claude.use('downloads');if(dl){await dl.save({filename:'neurokey-test-sessions.csv',data:d});return}}catch(e){}$('csv').hidden=false;$('csv').value=d;$('csv').select()};
+(async()=>{try{if(window.claude){const S=await claude.use('sample');if(S)sample={json:async(p,o)=>{const r=await S.json(LANG==='am'?p+' IMPORTANT: write every text value in simple Amharic (አማርኛ, Ethiopic script) for young children. Keep JSON keys in English and follow all other rules, including safety.':LANG==='ar'?p+' IMPORTANT: write every text value in simple Modern Standard Arabic for young children (keep JSON keys in English and follow all other rules, including safety).':p,o);if(LANG==='am'&&/(ሞት|ሞተ|መግደል|ገደለ|ደም|አስፈሪ|መንፈስ|ጭራቅ|ቢላዋ|ሽጉጥ|ፍርሃት|ጥቃት|ሰይጣን)/.test(JSON.stringify(r)))return null;if(LANG==='ar'&&/موت|قتل|دم|مخيف|شبح|وحش|سكين|مسدس|كابوس|خوف|عنف|يموت|مات|قاتل/.test(JSON.stringify(r)))return null;return r}}}}catch(e){}})();
+if('speechSynthesis' in window)speechSynthesis.getVoices();
+function opts(){let h='';const row=x=>`<div class="modes">${x}</div>`;
+ if(M==='long')h=row(GEN.map(g=>`<button class="pill" data-g="${g[0]}" aria-pressed="${g[0]===G}">${g[1]} ${g[0]}</button>`).join(''))+'<p class="small" style="text-align:center">Optional: pick tiles to star in the story. It takes about a minute to write.</p>';
+ if(M==='lesson')h=row(Object.keys(CUR).map(k=>`<button class="pill" data-s="${k}" aria-pressed="${k===SUB}">${CUR[k][0]} ${k}</button>`).join(''))+row(YL.map((y,i)=>`<button class="pill" data-y="${i}" aria-pressed="${i===YR}">${y}</button>`).join(''))+row(topics().map((t,i)=>`<button class="pill" data-t="${i}" aria-pressed="${i===TI}">${t}</button>`).join(''))+'<p class="small" style="text-align:center">Follows the England National Curriculum (US grade = Year − 1). Lessons are AI-written, so a grown-up should check them. Tiles are optional and make the lesson hook personal.</p>';
+ $('opts').innerHTML=h}
+$('opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.g)G=d.g;if(d.s){SUB=d.s;TI=0}if(d.y){YR=+d.y;TI=0}if(d.t)TI=+d.t;draw()};
+async function longStory(o){const a=ag(),n=k=>o[k].map(i=>R[i][1]).join(', ')||'none',cb=combo(o),g=$('go');
+ const ctx=`Genre: ${G}. Characters: ${n('char')}. Feelings: ${n('feel')}. Places: ${n('place')}. Ideas: ${n('sci')}. Items: ${n('item')}. Weather: ${n('sky')}. Plot: ${n('plot')}.${cb?' Include this moment: '+cb.l:''}`;
+ const style=LONG[A]+' British English, dramatic and vivid with some dialogue in quotes, kind and never frightening or violent.';
+ const fb=()=>({...tpl(o),src:'template',msg:'Claude is not connected, so this is only a short story. Long stories need the Claude permission.'});
+ if(!sample)return fb();
+ try{g.textContent='✨ Planning…';
+  const pl=await sample.json(`Plan a ${G} story for children aged ${a.n}. ${ctx} Return ONLY JSON {"title":"...","beats":["...","...","...","...","...","..."]} with exactly 6 beats: setting up, a call to adventure, a first challenge, a bigger challenge, the happy solution, a calm sleepy ending.`,{cache:false});
+  if(!pl||!Array.isArray(pl.beats)||pl.beats.length<6)return fb();
+  let dn=0;
+  const ch=await Promise.all(pl.beats.slice(0,6).map(async(b,k)=>{for(let t=0;t<2;t++){try{const r=await sample.json(`Write chapter ${k+1} of 6 of the story "${pl.title}" for children aged ${a.n}. Whole plan: ${pl.beats.join(' | ')}. ${ctx} Write ONLY this chapter: "${b}". 200 to 240 words. ${style}${k===5?' End calmly and sleepily.':''} Reply ONLY as JSON {"text":"..."}`,{cache:false});if(r&&r.text&&!BAD.test(r.text)){g.textContent=`✨ Writing… ${++dn} of 6`;return r.text}}catch(e){}}return'The night grew quiet and kind.'}));
+  const st=[];ch.forEach((t,k)=>{st.push(`Chapter ${k+1}.`);st.push(...sp(t))});
+  const w=ch.join(' ').split(/\s+/).length;
+  return{title:pl.title,sentences:st,src:'ai',msg:`About ${Math.round(w/130)} minutes read aloud (${w} words).`}}catch(e){return fb()}}
+async function lesson(o){const y=YR,t=topics()[TI]||topics()[0];
+ const bad={title:'Lessons need Claude',sentences:['Lessons are written by Claude, which is not connected here.','Open this page in Claude and allow the permission, then try again.'],src:'template'};
+ if(!sample)return bad;
+ const ch=o.char.length?o.char.map(i=>'the '+R[i][1]).join(' and '):'a friendly firefly',pl=o.place.length?'the '+R[o.place[0]][1]:'a quiet hill';
+ try{const r=await sample.json(`You are a primary teacher in England. Write a lesson for ${YL[y]} (age ${y+4}) in ${SUB}: "${t}", matching the England National Curriculum. Be accurate and leave out anything you are unsure of. Use a reading level suited to ${YL[y]}. Give a 2-sentence hook starring ${ch} near ${pl}, the learning objective, 3 short teaching sections with a worked example, and 4 multiple-choice questions with 3 options each (exactly one correct) and a one-sentence explanation. Reply ONLY as JSON {"title":"","hook":"","objective":"","sections":[{"h":"","t":""}],"quiz":[{"q":"","o":["","",""],"a":0,"w":""}]}`,{cache:false});
+  if(!r||!Array.isArray(r.sections)||r.sections.length<2||BAD.test(JSON.stringify(r)))return bad;
+  const st=[...sp(r.hook),'Today’s goal: '+r.objective];r.sections.forEach(x=>{st.push(x.h+'.');st.push(...sp(x.t))});
+  const q=(r.quiz||[]).filter(x=>x&&x.q&&Array.isArray(x.o)&&x.o.length>=2&&Number.isInteger(x.a)&&x.a>=0&&x.a<x.o.length);
+  return{title:r.title,sentences:st,quiz:q,src:'ai',msg:`${YL[y]} ${SUB} lesson, aligned to the England National Curriculum. AI-written: a grown-up should check it.`}}catch(e){return bad}}
+function quiz(q){let sc=0,an=0;$('quiz').innerHTML='<h2 style="margin:18px 0 8px;text-align:center">Quick quiz</h2>'+q.map((x,i)=>`<div class="stat" style="margin:10px 0;text-align:left"><b style="font-size:18px">${i+1}. ${esc(x.q)}</b>${x.o.map((o,j)=>`<button class="pill qo" data-i="${i}" data-j="${j}" style="display:block;margin:6px 0;width:100%;text-align:left">${esc(o)}</button>`).join('')}<span class="small" id="w${i}"></span></div>`).join('')+'<p class="hd" id="sc" style="text-align:center"></p>';
+ $('quiz').onclick=e=>{const b=e.target.closest('.qo');if(!b||b.disabled)return;const i=+b.dataset.i,j=+b.dataset.j,x=q[i];document.querySelectorAll(`.qo[data-i="${i}"]`).forEach(o=>o.disabled=true);b.style.borderColor=j===x.a?'var(--place)':'var(--feel)';b.textContent=(j===x.a?'✅ ':'❌ ')+b.textContent;$('w'+i).textContent=x.w||'';an++;if(j===x.a)sc++;if(an===q.length)$('sc').textContent=`Score: ${sc} of ${q.length}`+(sc===q.length?' 🌟':'')}}
+const FREE=5,PL={free:['Free','£0','5 stories a month|Starter pictures|1 child profile'],fm:['Family monthly','£4.99 / month','All pictures and modes|Unlimited stories|Up to 4 child profiles'],fy:['Family yearly','£39.99 / year','Everything in Family monthly|Saves about 33%'],sc:['School','From £500 / school / year','Classroom licence|Teacher dashboard (planned)']};
+let plan=store.get('nk_plan','free'),bypass=false,usage=store.get('nk_use',{m:'',n:0}),pend=null;
+const ym=()=>new Date().toISOString().slice(0,7),usedNow=()=>usage.m===ym()?usage.n:0;
+function bump(){if(usage.m!==ym())usage={m:ym(),n:0};usage.n++;store.set('nk_use',usage)}
+function planGate(){if(plan!=='free'||bypass||usedNow()<FREE)return false;showPlans();$('pmsg').textContent=`You have used ${FREE} of ${FREE} free stories this month.`;return true}
+function showPlans(){stop();$('pmsg').textContent='';$('pdone').textContent='';$('gate').hidden=true;
+ $('pcards').innerHTML=Object.entries(PL).map(([k,p])=>`<div class="age" style="display:block"><b>${p[0]}${k===plan?' ✓':''}</b><div class="hd" style="font-size:22px">${p[1]}</div><div class="small">${p[2].split('|').join('<br>')}</div><button class="pill" data-p="${k}" style="margin-top:8px">${k===plan?'Current plan':k==='sc'?'Contact us':'Choose'}</button></div>`).join('');
+ $('pused').textContent=`Free stories used this month: ${usedNow()} of ${FREE}`;show('plans')}
+$('plansBtn').onclick=showPlans;
+$('pcards').onclick=e=>{const b=e.target.closest('[data-p]');if(!b||b.dataset.p===plan)return;pend=b.dataset.p;$('gate').hidden=false;$('gq').value='';$('pdone').textContent=''};
+$('gok').onclick=()=>{if($('gq').value.trim()!=='12'){$('pdone').textContent='Not quite. Ask a grown-up to help.';return}plan=pend;store.set('nk_plan',plan);showPlans();$('pdone').textContent='Saved on this device: '+PL[plan][0]+'. Payment is not connected yet, so nothing was charged. The live app would use Apple or Google in-app purchase, or a card payment provider.'};
+$('pback').onclick=()=>{bypass=true;show(A?'build':'home')};
+$('drama').onclick=()=>{DRAMA=!DRAMA;$('drama').setAttribute('aria-pressed',DRAMA);$('drama').textContent=DRAMA?'🎭 Dramatic':'🌙 Calm'};
+/* ===== Arabic (RTL) support ===== */
+let LANG=store.get('nk_lang','en');
+const ARS='happy=سعادة,surprised=دهشة,sad=حزن,brave=شجاعة,sleepy=نعاس,loving=حب,curious=فضول,excited=حماس,calm=هدوء,silly=مرح,shy=خجل,proud=فخر,giggly=ضحك,cosy=دفء,hopeful=أمل,dragon=تنين,unicorn=يونيكورن,fairy=جنية*,tortoise=سلحفاة*,bear=دب,fox=ثعلب,owl=بومة*,robot=روبوت,whale=حوت,penguin=بطريق,octopus=أخطبوط,elephant=فيل,butterfly=فراشة*,rabbit=أرنب,cat=قطة*,puppy=جرو,duck=بطة*,castle=قلعة,volcano=بركان,sea=بحر,forest=غابة,mountain=جبل,island=جزيرة,space=فضاء,desert=صحراء,lake=بحيرة,city=مدينة,farm=مزرعة,beach=شاطئ,cave=كهف,garden=حديقة,meadow=مرج,playground=ملعب,jungle=أدغال,telescope=تلسكوب,mixing=خلط,numbers=أعداد,globe=كرة أرضية,moon=قمر,seed=بذرة,rainbow=قوس قزح,magnet=مغناطيس,microscope=مجهر,energy=كهرباء,water=ماء,sound=صوت,bee=نحل,rock=صخور,gravity=جاذبية,light=ضوء,mystery=لغز,quest=مهمة,puzzle=أحجية,team=عمل جماعي,treasure=كنز,door=باب سري,rescue=إنقاذ,race=سباق,lost=صديق ضائع,invent=اختراع,secret=سر,party=حفلة,balloon=بالون,train=قطار,bike=دراجة,kite=طائرة ورقية,book=كتاب,paint=ألوان,ball=كرة,teddy=دبدوب,guitar=غيتار,boat=قارب,rocket=صاروخ,drum=طبل,cake=كعكة,umbrella=مظلة,hat=قبعة,lantern=فانوس,sunny=مشمسًا,rainy=ماطرًا,snowy=ثلجيًا,windy=عاصفًا,starry=مرصّعًا بالنجوم,foggy=ضبابيًا,cloudy=غائمًا,sunrise=صباحيًا,sunset=ذهبيًا,moonlit=مقمرًا,frosty=باردًا,stormy=رعديًا,shooting=مليئًا بالشهب';
+const AR={},ORIG={};ARS.split(',').forEach(p=>{const i=p.indexOf('=');AR[p.slice(0,i)]=p.slice(i+1)});Object.keys(AR).forEach(k=>{if(R[k])ORIG[k]=R[k][1]});
+const UI={'🤖 AI Lab':'🤖 مختبر الذكاء الاصطناعي','⭐ Plans':'⭐ الخطط','🔄 Age':'🔄 العمر','For adults':'للبالغين',"Grown-up: choose the child's age group. Each group has its own pictures, board size and story style.":'للكبار: اختاروا الفئة العمرية للطفل. لكل فئة صورها وحجم لوحتها وأسلوب قصصها.','Ages 3–4':'الأعمار 3–4','Ages 5–7':'الأعمار 5–7','Ages 8–11':'الأعمار 8–11','Big pictures, short and repeating stories':'صور كبيرة وقصص قصيرة ومتكررة','Stories, facts and activities':'قصص ومعلومات وأنشطة','Plots, puzzles and curriculum topics':'حبكات وألغاز ومواضيع دراسية','🌙 Story':'🌙 قصة','🔬 Learn':'🔬 تعلّم','🌳 Outdoors':'🌳 في الخارج','📖 Long story':'📖 قصة طويلة','🎓 Lessons':'🎓 دروس','✨ Make it':'✨ اصنعها','✨ Thinking…':'✨ جارٍ التفكير…','✨ Planning…':'✨ جارٍ التخطيط…','🎭 Dramatic':'🎭 درامي','🌙 Calm':'🌙 هادئ','🌙 Sleep timer: off':'🌙 مؤقت النوم: متوقف','🌙 Sleep timer: 15 minutes':'🌙 مؤقت النوم: 15 دقيقة','🌙 Sleep timer: 3 stories':'🌙 مؤقت النوم: 3 قصص','Goodnight':'تصبحون على خير','Sleep timer finished.':'انتهى مؤقت النوم.','Unlock (adult)':'فتح القفل (للبالغين)','The voice did not start. Tap ▶ to hear the story.':'لم يبدأ الصوت. اضغط ▶ لسماع القصة.','No voice on this device, so it shows without sound.':'لا يوجد صوت على هذا الجهاز، لذا تُعرض القصة بدون صوت.'};
+
+const LD=['Data is the examples AI learns from. Better, more varied data helps it learn better.','If AI only learns from some examples or people, it can get others wrong. Everyone should be included.','AI can make things that look real. Ask a grown-up, look closely and check another source.'];
+const LAR={'Skills for growing up with AI. Works without internet. Grown-ups: talk about each answer together.':'مهارات للنمو مع الذكاء الاصطناعي. تعمل بدون إنترنت. للكبار: ناقشوا كل إجابة معًا.','← Back':'→ رجوع',
+'Spot the pattern':'اكتشف النمط','AI learns by finding patterns in lots of examples.':'يتعلم الذكاء الاصطناعي بإيجاد الأنماط في أمثلة كثيرة.',
+'Teach the sorter':'علّم الفارز','People label examples, and AI learns from them. Wrong labels teach it wrong things.':'يضع الناس أسماءً للأمثلة ويتعلم منها الذكاء الاصطناعي. والأسماء الخاطئة تعلّمه أشياء خاطئة.',
+'Ask clearly':'اطلب بوضوح','Clear instructions get better results from AI.':'التعليمات الواضحة تعطي نتائج أفضل.',
+'Check the facts':'تحقق من المعلومات','AI can sound sure and still be wrong. Checking is a superpower.':'قد يبدو الذكاء الاصطناعي واثقًا وهو مخطئ. والتحقق قوة خارقة.',
+'Step by step':'خطوة بخطوة','An algorithm is a list of clear steps. Computers and AI follow them.':'الخوارزمية قائمة خطوات واضحة. تتبعها الحواسيب والذكاء الاصطناعي.',
+'Stay safe and kind':'كن آمنًا ولطيفًا','Keep private things private, and ask a grown-up first.':'حافظ على الأمور الخاصة سرية، واسأل شخصًا بالغًا أولًا.',
+'What is data?':'ما هي البيانات؟',[LD[0]]:'البيانات هي الأمثلة التي يتعلم منها الذكاء الاصطناعي. وكلما كانت أفضل وأكثر تنوعًا تعلّم أفضل.',
+'Fair for everyone?':'عادل للجميع؟','If AI only learns from some people or things, it can treat others unfairly.':'إذا تعلّم الذكاء الاصطناعي من بعض الناس أو الأشياء فقط، فقد يظلم غيرهم.',
+[LD[1]]:'إذا تعلّم الذكاء الاصطناعي من أمثلة أو أشخاص معيّنين فقط، فقد يخطئ مع غيرهم. يجب أن يشمل الجميع.',
+'Real or AI-made?':'حقيقي أم من صنع الذكاء الاصطناعي؟','Pictures, videos and writing can be made by AI. Ask, look closely and check.':'يمكن للذكاء الاصطناعي صنع الصور والفيديو والنصوص. اسأل وتمعّن وتحقق.',
+[LD[2]]:'قد يصنع الذكاء الاصطناعي أشياء تبدو حقيقية. اسأل شخصًا بالغًا وتمعّن وتحقق من مصدر آخر.',
+'What comes next?':'ماذا يأتي بعد ذلك؟','Animal or food?':'حيوان أم طعام؟','Animal':'حيوان','Food':'طعام','Can it fly?':'هل يطير؟','Yes':'نعم','No':'لا','Living or not living?':'حي أم غير حي؟','Living':'حي','Not living':'غير حي',
+'Which instruction tells the helper more?':'أي تعليمة تخبر المساعد بتفاصيل أكثر؟','Put the steps in order. Tap them one by one.':'رتّب الخطوات. اضغط عليها واحدة تلو الأخرى.',
+'Sounds right ✅':'تبدو صحيحة ✅','Let me check! 🔎':'سأتحقق! 🔎','Share it 👍':'أشاركها 👍','Keep it private 🔒':'أبقيها خاصة 🔒',
+'Patterns repeat. AI finds patterns in lots of examples to guess what comes next.':'الأنماط تتكرر. يجد الذكاء الاصطناعي الأنماط في أمثلة كثيرة ليخمّن ما سيأتي.',
+'People teach AI by labelling examples. If the labels are wrong, AI learns the wrong thing.':'يعلّم الناس الذكاء الاصطناعي بتسمية الأمثلة. وإذا كانت الأسماء خاطئة تعلّم شيئًا خاطئًا.',
+'Clear details help AI. Say who it is for, how long, and what you want.':'التفاصيل الواضحة تساعد. قل لمن هي، وكم طولها، وماذا تريد.',
+'Good. Even when it sounds right, check the important things.':'جيد. حتى لو بدت صحيحة، تحقق من الأمور المهمة.',
+'Well spotted. AI can sound sure and still be wrong. Check with a trusted source.':'ملاحظة ممتازة. قد يبدو الذكاء الاصطناعي واثقًا وهو مخطئ. تحقق من مصدر موثوق.',
+'Keep this private. Ask a grown-up before sharing personal information.':'أبقِ هذا خاصًا. اسأل شخصًا بالغًا قبل مشاركة معلوماتك الشخصية.',
+'That is fine, as long as a grown-up knows you are using it.':'لا بأس، ما دام شخص بالغ يعرف أنك تستخدمه.',
+'A list of clear steps is called an algorithm. Computers and AI follow steps like these.':'قائمة الخطوات الواضحة تسمى خوارزمية. تتبع الحواسيب والذكاء الاصطناعي خطوات مثلها.',
+'Not that one yet. Which step comes next?':'ليست هذه بعد. أي خطوة تأتي بعد ذلك؟','🔁 Play again':'🔁 العب مرة أخرى','All skills':'كل المهارات','Next ➜':'التالي ➜'};
+Object.assign(UI,LAR);
+
+/* ===== Amharic (አማርኛ) ===== */
+const AMS='happy=ደስተኛ,surprised=የተገረመ,sad=ያዘነ,brave=ደፋር,sleepy=እንቅልፋም,loving=አፍቃሪ,curious=ጉጉ,excited=የተደሰተ,calm=ረጋ ያለ,silly=ቀልደኛ,shy=ዓይናፋር,proud=ኩሩ,giggly=ሳቂታ,cosy=ምቹ,hopeful=ተስፈኛ,dragon=ዘንዶ,unicorn=ዩኒኮርን,fairy=ፌሪ,tortoise=ኤሊ,bear=ድብ,fox=ቀበሮ,owl=ጉጉት,robot=ሮቦት,whale=ዓሣ ነባሪ,penguin=ፔንግዊን,octopus=ኦክቶፐስ,elephant=ዝሆን,butterfly=ቢራቢሮ,rabbit=ጥንቸል,cat=ድመት,puppy=ቡችላ,duck=ዳክዬ,castle=ቤተ መንግሥት,volcano=እሳተ ገሞራ,sea=ባሕር,forest=ጫካ,mountain=ተራራ,island=ደሴት,desert=በረሃ,lake=ሐይቅ,city=ከተማ,farm=እርሻ,beach=ባሕር ዳርቻ,cave=ዋሻ,garden=አትክልት ቦታ,meadow=ሜዳ,playground=መጫወቻ ሜዳ,jungle=ጥቅጥቅ ደን,space=ጠፈር,telescope=ቴሌስኮፕ,mixing=መቀላቀል,numbers=ቁጥሮች,globe=ዓለም,moon=ጨረቃ,seed=ዘር,rainbow=ቀስተ ደመና,magnet=ማግኔት,microscope=ማይክሮስኮፕ,energy=ኤሌክትሪክ,water=ውሃ,sound=ድምፅ,bee=ንብ,rock=ድንጋይ,gravity=የስበት ኃይል,light=ብርሃን,mystery=ምስጢራዊ ጉዳይ,quest=ጉዞ,puzzle=እንቆቅልሽ,team=የቡድን ሥራ,treasure=ሀብት,door=ሚስጥራዊ በር,rescue=ማዳን,race=ሩጫ,lost=የጠፋ ጓደኛ,invent=ፈጠራ,secret=ሚስጥር,party=ድግስ,balloon=ፊኛ,train=ባቡር,bike=ብስክሌት,kite=ካይት,book=መጽሐፍ,paint=ቀለም,ball=ኳስ,teddy=አሻንጉሊት ድብ,guitar=ጊታር,boat=ጀልባ,rocket=ሮኬት,drum=ከበሮ,cake=ኬክ,umbrella=ጃንጥላ,hat=ባርኔጣ,lantern=መብራት,sunny=ፀሐያማ,rainy=ዝናባማ,snowy=በረዶማ,windy=ነፋሻማ,starry=በከዋክብት የተሞላ,foggy=ጭጋጋማ,cloudy=ደመናማ,sunrise=የንጋት,sunset=ፀሐይ ስትጠልቅ,moonlit=በጨረቃ ብርሃን,frosty=ውርጭ,stormy=ነጎድጓዳማ,shooting=የሚወድቁ ከዋክብት';
+const AM={};AMS.split(',').forEach(p=>{const i=p.indexOf('=');AM[p.slice(0,i)]=p.slice(i+1)});
+const AMF={happy:'ደስታ',surprised:'መደነቅ',sad:'ሐዘን',brave:'ድፍረት',sleepy:'እንቅልፍ',loving:'ፍቅር',curious:'ጉጉት',excited:'መደሰት',calm:'መረጋጋት',silly:'ቀልድ',shy:'ዓይናፋርነት',proud:'ኩራት',giggly:'ሳቅ',cosy:'ሙቀት',hopeful:'ተስፋ'};
+const UIAM={'🤖 AI Lab':'🤖 የ AI ላብራቶሪ','⭐ Plans':'⭐ ዕቅዶች','🔄 Age':'🔄 ዕድሜ','For adults':'ለአዋቂዎች',"Grown-up: choose the child's age group. Each group has its own pictures, board size and story style.":'አዋቂ፦ የልጁን የዕድሜ ቡድን ይምረጡ። እያንዳንዱ ቡድን የራሱ ምስሎች፣ የሰሌዳ መጠንና የተረት ዘይቤ አለው።','Ages 3–4':'ዕድሜ 3–4','Ages 5–7':'ዕድሜ 5–7','Ages 8–11':'ዕድሜ 8–11','Big pictures, short and repeating stories':'ትላልቅ ምስሎች፣ አጫጭርና ተደጋጋሚ ተረቶች','Stories, facts and activities':'ተረቶች፣ እውነታዎችና እንቅስቃሴዎች','Plots, puzzles and curriculum topics':'ሴራዎች፣ እንቆቅልሾችና የትምህርት ርዕሶች',
+'🌙 Story':'🌙 ተረት','🔬 Learn':'🔬 ተማር','🌳 Outdoors':'🌳 ከቤት ውጭ','📖 Long story':'📖 ረጅም ተረት','🎓 Lessons':'🎓 ትምህርቶች','✨ Make it':'✨ ሥራው','✨ Thinking…':'✨ በማሰብ ላይ…','✨ Planning…':'✨ በማቀድ ላይ…','🎭 Dramatic':'🎭 ድራማዊ','🌙 Calm':'🌙 ረጋ ያለ',
+'🌙 Sleep timer: off':'🌙 የእንቅልፍ ሰዓት ቆጣሪ፦ ጠፍቷል','🌙 Sleep timer: 15 minutes':'🌙 የእንቅልፍ ሰዓት ቆጣሪ፦ 15 ደቂቃ','🌙 Sleep timer: 3 stories':'🌙 የእንቅልፍ ሰዓት ቆጣሪ፦ 3 ተረቶች','Goodnight':'ደህና እደሩ','Sleep timer finished.':'የእንቅልፍ ሰዓት ቆጣሪው ተጠናቋል።','Unlock (adult)':'ክፈት (አዋቂ)',
+'The voice did not start. Tap ▶ to hear the story.':'ድምፁ አልተጀመረም። ተረቱን ለመስማት ▶ ይንኩ።','No voice on this device, so it shows without sound.':'በዚህ መሣሪያ ላይ የአማርኛ ድምፅ የለም፤ ተረቱ ያለ ድምፅ ይታያል።',
+'Skills for growing up with AI. Works without internet. Grown-ups: talk about each answer together.':'ከ AI ጋር ለማደግ የሚረዱ ክህሎቶች። ያለ በይነመረብ ይሠራል። አዋቂዎች፦ እያንዳንዱን መልስ አብራችሁ ተወያዩ።','← Back':'← ተመለስ',
+'Spot the pattern':'ንድፉን ፈልግ','AI learns by finding patterns in lots of examples.':'AI በብዙ ምሳሌዎች ውስጥ ንድፎችን በማግኘት ይማራል።',
+'Teach the sorter':'አራጊውን አስተምር','People label examples, and AI learns from them. Wrong labels teach it wrong things.':'ሰዎች ምሳሌዎችን ይሰይማሉ፣ AI ከእነሱ ይማራል። የተሳሳቱ ስሞች የተሳሳተ ነገር ያስተምሩታል።',
+'Ask clearly':'በግልጽ ጠይቅ','Clear instructions get better results from AI.':'ግልጽ መመሪያዎች ከ AI የተሻለ ውጤት ያስገኛሉ።',
+'Check the facts':'እውነታዎችን አረጋግጥ','AI can sound sure and still be wrong. Checking is a superpower.':'AI እርግጠኛ መስሎ ሊታይና ሊሳሳት ይችላል። ማረጋገጥ ልዩ ኃይል ነው።',
+'Step by step':'ደረጃ በደረጃ','An algorithm is a list of clear steps. Computers and AI follow them.':'ስልተ ቀመር ግልጽ የሆኑ ደረጃዎች ዝርዝር ነው። ኮምፒውተሮችና AI ይከተሉታል።',
+'Stay safe and kind':'ደህንነትህን ጠብቅ፣ ደግም ሁን','Keep private things private, and ask a grown-up first.':'የግል ነገሮችን በምስጢር ያዝ፣ መጀመሪያ አዋቂ ጠይቅ።',
+'What is data?':'መረጃ (ዳታ) ምንድን ነው?',[LD[0]]:'ዳታ AI የሚማርባቸው ምሳሌዎች ናቸው። የተሻሉና የተለያዩ ዳታዎች በተሻለ ለመማር ይረዳሉ።',
+'Fair for everyone?':'ለሁሉም ፍትሃዊ ነው?','If AI only learns from some people or things, it can treat others unfairly.':'AI ከተወሰኑ ሰዎች ወይም ነገሮች ብቻ ከተማረ ሌሎችን ሊበድል ይችላል።',[LD[1]]:'AI ከተወሰኑ ምሳሌዎች ወይም ሰዎች ብቻ ከተማረ በሌሎች ላይ ሊሳሳት ይችላል። ሁሉም መካተት አለበት።',
+'Real or AI-made?':'እውነተኛ ወይስ በ AI የተሠራ?','Pictures, videos and writing can be made by AI. Ask, look closely and check.':'AI ምስሎችን፣ ቪዲዮዎችንና ጽሑፎችን ሊሠራ ይችላል። ጠይቅ፣ በቅርበት ተመልከት፣ አረጋግጥ።',[LD[2]]:'AI እውነተኛ የሚመስሉ ነገሮችን ሊሠራ ይችላል። አዋቂ ጠይቅ፣ በቅርበት ተመልከት፣ ሌላ ምንጭ አረጋግጥ።',
+'What comes next?':'ቀጥሎ ምን ይመጣል?','Animal or food?':'እንስሳ ወይስ ምግብ?','Animal':'እንስሳ','Food':'ምግብ','Can it fly?':'መብረር ይችላል?','Yes':'አዎ','No':'አይደለም','Living or not living?':'ሕያው ወይስ ሕይወት የሌለው?','Living':'ሕያው','Not living':'ሕይወት የሌለው',
+'Which instruction tells the helper more?':'የትኛው መመሪያ ለረዳቱ የበለጠ ይነግረዋል?','Put the steps in order. Tap them one by one.':'ደረጃዎቹን በቅደም ተከተል አድርግ። አንድ በአንድ ንካ።',
+'Sounds right ✅':'ትክክል ይመስላል ✅','Let me check! 🔎':'ልፈትሽ! 🔎','Share it 👍':'አጋራዋለሁ 👍','Keep it private 🔒':'በምስጢር አቆየዋለሁ 🔒',
+'Patterns repeat. AI finds patterns in lots of examples to guess what comes next.':'ንድፎች ይደጋገማሉ። AI ቀጥሎ የሚመጣውን ለመገመት በብዙ ምሳሌዎች ውስጥ ንድፎችን ያገኛል።',
+'People teach AI by labelling examples. If the labels are wrong, AI learns the wrong thing.':'ሰዎች ምሳሌዎችን በመሰየም AI ያስተምራሉ። ስሞቹ የተሳሳቱ ከሆኑ AI የተሳሳተ ነገር ይማራል።',
+'Clear details help AI. Say who it is for, how long, and what you want.':'ግልጽ ዝርዝሮች AI ይረዳሉ። ለማን እንደሆነ፣ ምን ያህል ርዝመት እንዳለው፣ እና ምን እንደምትፈልግ ንገረው።',
+'Good. Even when it sounds right, check the important things.':'ጥሩ። ትክክል ቢመስልም አስፈላጊ ነገሮችን አረጋግጥ።',
+'Well spotted. AI can sound sure and still be wrong. Check with a trusted source.':'በደንብ አስተዋልክ። AI እርግጠኛ መስሎ ሊሳሳት ይችላል። ከታመነ ምንጭ አረጋግጥ።',
+'Keep this private. Ask a grown-up before sharing personal information.':'ይህንን በምስጢር ያዝ። የግል መረጃ ከማጋራትህ በፊት አዋቂ ጠይቅ።',
+'That is fine, as long as a grown-up knows you are using it.':'ችግር የለም፣ አዋቂ እየተጠቀምክበት መሆኑን እስካወቀ ድረስ።',
+'A list of clear steps is called an algorithm. Computers and AI follow steps like these.':'ግልጽ የደረጃዎች ዝርዝር ስልተ ቀመር ይባላል። ኮምፒውተሮችና AI እንደዚህ ያሉ ደረጃዎችን ይከተላሉ።',
+'Not that one yet. Which step comes next?':'ገና ይህ አይደለም። የሚቀጥለው ደረጃ የትኛው ነው?','🔁 Play again':'🔁 እንደገና ተጫወት','All skills':'ሁሉም ክህሎቶች','Next ➜':'ቀጥል ➜'};
+const DIC=()=>LANG==='am'?UIAM:UI;
+function trn(t){const D=DIC(),am=LANG==='am';if(D[t])return D[t];let m;
+ if(m=t.match(/^(✅|💡) (.+)$/s)){const x=D[m[2]];return x?m[1]+' '+x:null}
+ if(m=t.match(/^(\d+) of (\d+) right$/))return am?m[1]+' ከ '+m[2]+' ትክክል':m[1]+' من '+m[2]+' صحيحة';
+ if(m=t.match(/^(\S+) (.+) · (\d+) of (\d+)$/)){const x=D[m[2]];return x?m[1]+' '+x+' · '+m[3]+(am?' ከ ':' من ')+m[4]:null}
+ return null}
+function tplAm(o){
+ if(M!=='story')return{title:'Claude ያስፈልጋል',sentences:['ይህ ባህሪ በአማርኛ ለመጻፍ Claude ያስፈልገዋል።','ገጹን በ Claude ውስጥ ከፍተው ፈቃድ ይስጡ፣ ከዚያ እንደገና ይሞክሩ።']};
+ const lv=ag().lv,g=id=>AM[id]||R[id][1],pl=o.char.length>1,C=o.char.length?o.char.map(g).join(' እና '):'ትንሽ የእሳት ዝንብ',C0=o.char.length?g(o.char[0]):'ትንሽ የእሳት ዝንብ',
+ P=o.place.length?'በ'+g(o.place[0]):'ጸጥ ባለ ኮረብታ ላይ',F=o.feel.length?(AMF[o.feel[0]]||g(o.feel[0])):'መረጋጋት';
+ const s1=`በአንድ ወቅት ${C} ${P} ${pl?'ይኖሩ ነበር':'ይኖር ነበር'}።`,s2=`አንድ ምሽት ${C} ${F} ${pl?'ተሰማቸው':'ተሰማው'}።`,sky=o.sky[0]?`ሰማዩም ${g(o.sky[0])} ነበር።`:'',it=o.item[0]?`${g(o.item[0])} ${pl?'አብሯቸው':'አብሮት'} ነበር።`:'',plt=o.plot[0]?`${pl?'ከፊታቸው':'ከፊቱ'} ${g(o.plot[0])} ነበር።`:'',yw=`ከዚያም ${C} ${pl?'አዛጉ':'አዛጋ'}።`,gn='ደህና እደሩ፣ መልካም ሕልም።';
+ const fb=lv===0?[s1,s2,sky||it,yw]:lv===1?[s1,s2,sky,it,yw,gn]:[s1,s2,plt,sky,it,`ነገር ግን ${C} ${pl?'እጃቸውን አልሰጡም':'እጁን አልሰጠም'}።`,'በመጨረሻም ጀብዱው በሰላምና በደስታ ተጠናቀቀ።',yw,gn];
+ return{title:lv===2?`የ${C0} ታላቅ ጀብዱ`:`የ${C0} የመኝታ ተረት`,sentences:fb.filter(Boolean)}}
+const orig=new WeakMap();
+function walk(){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const p=n.parentNode;if(!p||/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName)||p.closest('#adult,#plans'))continue;let v=n.nodeValue;if(orig.has(n)){v=orig.get(n);n.nodeValue=v;orig.delete(n)}if(LANG!=='en'){const tt=trn(v.trim());if(tt){orig.set(n,v);n.nodeValue=tt}}}}
+new MutationObserver(()=>{if(LANG!=='en')walk()}).observe(document.body,{childList:true,subtree:true});
+const _c=combo;combo=o=>LANG!=='en'?null:_c(o);
+const _d=draw;draw=function(){_d();if(LANG==='am'&&A){const a=ag();$('hint').textContent=`ምስሎችን በመንካት ጨምር (ቢያንስ ${a.min}፣ እስከ ${a.slots})። ለማስወገድ በሰሌዳው ላይ ያለውን ምስል ንካ።`}if(LANG==='ar'&&A){const a=ag();$('hint').textContent=`اضغط على الصور لإضافتها (اختر ${a.min} على الأقل وحتى ${a.slots}). اضغط على صورة في اللوحة لإزالتها.`}};
+const _tpl=tpl;tpl=function(o){if(LANG==='am')return tplAm(o);if(LANG!=='ar')return _tpl(o);
+ if(M!=='story')return{title:'يحتاج Claude',sentences:['هذه الميزة تحتاج إلى Claude لكتابتها بالعربية.','افتح الصفحة داخل Claude واسمح بالإذن ثم حاول مرة أخرى.']};
+ const g=id=>AR[id]||'',n=id=>g(id).replace('*',''),lv=ag().lv,f0=o.char[0],fem=f0?/\*$/.test(g(f0)):true,v=x=>x+(fem?'ت':''),pr=fem?'ها':'ه';
+ const C=o.char.length?o.char.map(n).join(' و'):'يراعة',CD=o.char.length?o.char.map(i=>'ال'+n(i)).join(' و'):'اليراعة',P=o.place.length?'في ال'+n(o.place[0]):'على تلة هادئة',F=o.feel.length?'بال'+n(o.feel[0]):'بالهدوء';
+ const s1=`كان يا ما كان، ${v('عاش')} ${C} ${P}.`,s2=`وفي ذات مساء، ${v('شعر')} ${CD} ${F}!`,sky=o.sky[0]?`وكان الجو ${n(o.sky[0])}.`:'',it=o.item[0]?`ومع${pr} ${n(o.item[0])}.`:'',pl=o.plot[0]?`وكان في انتظار${pr} ${n(o.plot[0])}.`:'',yw=`ثم ${v('تثاءب')} ${CD} بهدوء.`,gn='تصبح على خير، وأحلام سعيدة.';
+ const fb=lv===0?[s1,s2,sky||it,yw]:lv===1?[s1,s2,sky,it,yw,gn]:[s1,s2,pl,sky,it,`لكن ${CD} لم ${fem?'تستسلم':'يستسلم'}.`,'وفي النهاية، انتهت المغامرة بسلام وفرحة.',yw,gn];
+ return{title:lv===2?`مغامرة ${f0?'ال'+n(f0):'اليراعة'} الكبيرة`:`قصة ${CD} قبل النوم`,sentences:fb.filter(Boolean)}};
+function setLang(l){LANG=l;store.set('nk_lang',l);const r=l==='ar';document.documentElement.lang={ar:'ar',am:'am',en:'en-GB'}[l]||'en-GB';document.documentElement.dir=r?'rtl':'ltr';Object.keys(ORIG).forEach(k=>{R[k][1]=r?AR[k].replace('*',''):l==='am'?(AM[k]||ORIG[k]):ORIG[k]});$('langBtn').textContent={en:'🌍 العربية',ar:'🌍 አማርኛ',am:'🌍 English'}[l]||'🌍 العربية';walk();if(A&&!$('build').hidden)draw()}
+$('langBtn').onclick=()=>{stop();setLang({en:'ar',ar:'am',am:'en'}[LANG]||'en')};
+/* ===== AI Lab: offline skill games about AI ===== */
+const LABS=[{k:'pat',i:'🔁',n:'Spot the pattern',w:'AI learns by finding patterns in lots of examples.'},{k:'sort',i:'🧺',n:'Teach the sorter',w:'People label examples, and AI learns from them. Wrong labels teach it wrong things.'},{k:'ask',i:'✍️',n:'Ask clearly',w:'Clear instructions get better results from AI.'},{k:'chk',i:'🔎',n:'Check the facts',w:'AI can sound sure and still be wrong. Checking is a superpower.'},{k:'alg',i:'🪜',n:'Step by step',w:'An algorithm is a list of clear steps. Computers and AI follow them.'},{k:'safe',i:'🛡️',n:'Stay safe and kind',w:'Keep private things private, and ask a grown-up first.'}];
+const pk=a=>a[Math.floor(Math.random()*a.length)],sh=a=>a.map(x=>[Math.random(),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+const SORT=[{t:'Animal or food?',o:['Animal','Food'],l:[['🐶',0],['🍎',1],['🐱',0],['🍌',1],['🐟',0],['🥕',1]]},{t:'Can it fly?',o:['Yes','No'],l:[['🐦',0],['🐟',1],['🦋',0],['🐢',1],['✈️',0],['🚗',1]]},{t:'Living or not living?',o:['Living','Not living'],l:[['🌱',0],['🪨',1],['🐝',0],['🚲',1],['🍄',0],['📱',1]]}];
+const ASK=[[['Draw a cat.','Draw a fluffy white cat on a red sofa.'],['Make a story.','Make a story about a brave rabbit in a forest.'],['Draw a house.','Draw a blue house with a round door.']],[['Tell me about space.','Tell me three fun facts about planets, in short sentences for a 7-year-old.'],['Help me with maths.','Help me practise my 5 times table with five questions.'],['Write a poem.','Write a four-line poem about the sea that rhymes.']],[['Explain photosynthesis.','Explain photosynthesis for a 10-year-old in three steps, with one example.'],['Give me ideas.','Give me five ideas for a water science project using things I have at home.'],['Summarise this.','Summarise this text in three bullet points and tell me what you are unsure about.']]];
+const CHK=[[['A cat has four legs.',1],['A fish can fly to the moon.',0],['The sun is cold.',0],['Dogs say woof.',1]],[['Spiders have eight legs.',1],['Butterflies are birds.',0],['The Earth is flat like a plate.',0],['Most fish breathe with gills.',1]],[['Humans only use 10 percent of their brains.',0],['Lightning never strikes the same place twice.',0],['The Great Wall of China can be seen from the Moon with the naked eye.',0],['The Sahara is the largest hot desert.',1],['Honey can last a very long time if it is sealed.',1]]];
+const SAFE=[[['your favourite colour',0],['where you live',1],['your secret password',1],['a joke you like',0]],[['your full name and school',1],['a photo of your face',1],['your favourite animal',0],['your phone number',1]],[['where you are right now',1],['a question about how volcanoes work',0],['a private secret about a friend',1],['your parents’ bank details',1],['a school science question',0]]];
+const ALG=[[['Put paste on the brush','Brush your teeth','Rinse your mouth'],['Put on a sock','Put on a shoe','Tie the laces']],[['Get two slices of bread','Spread the butter','Add the filling','Put the slices together'],['Fill a pot with soil','Put in a seed','Add water','Put it in the light']],[['Start with the first number','Look at the next number','If it is bigger, remember it instead','Repeat until the end of the list'],['Read the claim','Search a trusted source','Compare what you find','Decide and say where you checked']]];
+function labItems(k,lv){if(NEW[k]){const ex=LD[['data','fair','real'].indexOf(k)];return sh(NEW[k][lv]).map(([q,o,a])=>{const oo=sh(o.map((t,i)=>[t,i]));return{q,o:oo.map(x=>x[0]),a:oo.findIndex(x=>x[1]===a),e:ex}})}
+ if(k==='pat')return Array.from({length:4},()=>{const E=sh(['🍎','🐟','⭐','🔷','🌙','🐸']),P=pk([['AB','AAB'],['ABC','AABB'],['ABCB','AABAAB']][lv]),m={};[...new Set(P)].forEach((c,i)=>m[c]=E[i]);const f=[...P.repeat(3)].map(c=>m[c]),n=P.length*2+Math.floor(Math.random()*P.length),ans=f[n],pool=[...new Set([ans,...Object.values(m)])];while(pool.length<3)pool.push(E.find(x=>!pool.includes(x)));const o=sh(pool.slice(0,3));return{q:'What comes next?',em:f.slice(0,n).join(' ')+' ❓',o,a:o.indexOf(ans),e:'Patterns repeat. AI finds patterns in lots of examples to guess what comes next.'}});
+ if(k==='sort'){const S=SORT[lv];return sh(S.l).slice(0,4).map(([e,g])=>({q:S.t,em:e,o:S.o,a:g,e:'People teach AI by labelling examples. If the labels are wrong, AI learns the wrong thing.'}))}
+ if(k==='ask')return sh(ASK[lv]).map(([v,c])=>{const o=sh([v,c]);return{q:'Which instruction tells the helper more?',o,a:o.indexOf(c),e:'Clear details help AI. Say who it is for, how long, and what you want.'}});
+ if(k==='chk')return sh(CHK[lv]).slice(0,4).map(([c,t])=>({q:'An AI says: “'+c+'”',o:['Sounds right ✅','Let me check! 🔎'],a:t?0:1,e:t?'Good. Even when it sounds right, check the important things.':'Well spotted. AI can sound sure and still be wrong. Check with a trusted source.'}));
+ if(k==='safe')return sh(SAFE[lv]).slice(0,4).map(([s,p])=>({q:'Should you tell an AI helper '+s+'?',o:['Share it 👍','Keep it private 🔒'],a:p?1:0,e:p?'Keep this private. Ask a grown-up before sharing personal information.':'That is fine, as long as a grown-up knows you are using it.'}));
+ return sh(ALG[lv]).map(s=>({q:'Put the steps in order. Tap them one by one.',steps:s,e:'A list of clear steps is called an algorithm. Computers and AI follow steps like these.'}))}
+
+LABS.push({k:'data',i:'🗂️',n:'What is data?',w:LD[0]},{k:'fair',i:'⚖️',n:'Fair for everyone?',w:'If AI only learns from some people or things, it can treat others unfairly.'},{k:'real',i:'🕵️',n:'Real or AI-made?',w:'Pictures, videos and writing can be made by AI. Ask, look closely and check.'});
+const NEW={
+data:[[['A helper is learning about cats. What should we show it?',['Lots of cat pictures','One shoe'],0],['Which is data a helper can learn from?',['Pictures of many dogs','An empty box'],0],['To teach a helper about rain, what helps most?',['Many rainy-day pictures','Only a sunny picture'],0],['Data can be pictures and…',['Sounds and words','Only shoes'],0]],
+[['We want a helper to know fruit. Which data is best?',['Pictures of apples, bananas and grapes','One apple picture'],0],['Which gives a helper more to learn from?',['1000 photos of birds','3 photos of birds'],0],['Which data would teach a helper about weather?',['Records of sun, rain and snow','The name of a pet'],0],['Data can be…',['Pictures, sounds, words and numbers','Only numbers'],0]],
+[['An AI learns to spot ripe fruit. Which data is most useful?',['Labelled photos of ripe and unripe fruit','Unlabelled photos of ripe fruit only'],0],['Why can old, messy data cause problems?',['The AI may learn mistakes from it','The AI gets bored'],0],['Which is private data that needs special care?',['A child’s name and address','The shape of a cloud'],0],['Better data usually means…',['A better, more reliable AI','A louder AI'],0]]],
+fair:[[['A helper only saw red apples. What might it think about a green apple?',['It is not an apple','It is an apple'],0],['A helper only learned about big dogs. What may go wrong?',['It may not know small dogs are dogs','Nothing'],0],['Who should a helper learn about?',['All kinds of children','Only some children'],0],['A game helper only listened to loud voices. Is that fair?',['No, quiet voices matter too','Yes'],0]],
+[['We teach a helper about families using pictures of only one kind of family. What may happen?',['It may not understand other families','Nothing'],0],['A helper learned about “doctors” from pictures of only men. What might it wrongly think?',['Only men can be doctors','Everyone can be a doctor'],0],['How can we make AI fairer?',['Show it many different examples','Show it the same example'],0],['Who checks that AI is fair?',['People','Nobody'],0]],
+[['A hiring AI learned only from past staff, who were mostly one group. What risk is there?',['It may unfairly prefer that group','It will be perfectly fair'],0],['A voice AI was trained mainly on one accent. What may happen?',['It may work badly for other accents','It works equally well for all'],0],['What is the best way to reduce unfairness?',['Use varied data and test with different people','Hope for the best'],0],['Who is responsible for fair AI?',['The people who build and use it','The AI itself'],0]]],
+real:[[['You see a picture of a flying pig. Is it real?',['Probably made up 🐷','Real'],0],['Who can you ask if you are not sure?',['A grown-up','Nobody'],0],['A picture looks odd and strange. What do you do?',['Ask a grown-up','Share it fast'],0],['Can a computer make a picture?',['Yes','No'],0]],
+[['A video shows a dog talking like a person. What should you think?',['It may be made by AI or edited','It must be real'],0],['Which is a good first step?',['Ask a grown-up and check another source','Share it with everyone'],0],['AI-made pictures can sometimes…',['Have odd details, like strange hands','Never have mistakes'],0],['Can AI write a story?',['Yes, and it can still contain mistakes','Yes, and it is always right'],0]],
+[['A shocking post has no source. What should you do?',['Check a trusted source first','Share it quickly'],0],['Can AI write text that sounds very convincing?',['Yes, and it can still be wrong','No, it always tells the truth'],0],['Is an odd detail in a picture proof that it is AI-made?',['No, it is only a clue','Yes, always'],0],['A real photo can be…',['Edited or shared with a false story','Never changed'],0]]]};
+let SND=store.get('nk_snd',true),AC=null;
+function tone(ok){if(!SND)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;(ok?[660,880]:[300]).forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),s=t+i*.12;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.15,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+.25);o.connect(g);g.connect(AC.destination);o.start(s);o.stop(s+.3)})}catch(e){}}
+let LV=1,LB=null;const lp=store.get('nk_lab',{});
+function labHome(){LB=null;$('labLv').innerHTML=['🐣 3–4','🚀 5–7','🧭 8–11'].map((t,i)=>`<button class='pill' data-lv='${i}' aria-pressed='${i===LV}'>${t}</button>`).join('');
+ $('labMain').innerHTML='<div class="cards">'+LABS.map(s=>{const st=lp[s.k+LV]||0;return`<button class='age' data-k='${s.k}'><i>${s.i}</i><span><b>${s.n}</b><span class='small'>${s.w}</span><span>${'⭐'.repeat(st)+'☆'.repeat(3-st)}</span></span></button>`}).join('')+'</div>'}
+function labShow(){const s=LABS.find(x=>x.k===LB.k),it=LB.items[LB.i];
+ if(!it){const p=LB.sc/LB.items.length,st=p>=.9?3:p>=.6?2:p>0?1:0;if(st>(lp[LB.k+LV]||0)){lp[LB.k+LV]=st;store.set('nk_lab',lp)}
+  $('labMain').innerHTML=`<div class='lq'>${'⭐'.repeat(st)||'🌱'}</div><div class='lq'>${LB.sc} of ${LB.items.length} right</div><p class='fb'>${s.w}</p><div class='row'><button class='pill' data-a='again'>🔁 Play again</button><button class='pill' data-a='home'>All skills</button></div>`;return}
+ const hd=`<p class='small' style='text-align:center'>${s.i} ${s.n} · ${LB.i+1} of ${LB.items.length}</p>`;LB.err=false;
+ if(it.steps){LB.ord=[];$('labMain').innerHTML=hd+`<div class='lq'>${it.q}</div>`+sh(it.steps.map((t,i)=>[t,i])).map(([t,i])=>`<button class='pill lo' data-o='${i}'>${t}</button>`).join('')+'<p class="fb" id="fb"></p>';return}
+ $('labMain').innerHTML=hd+`<div class='lq'>${it.q}</div>`+(it.em?`<div class='lq e'>${it.em}</div>`:'')+it.o.map((t,j)=>`<button class='pill lo${t.length<=3?' big':''}' data-j='${j}'>${t}</button>`).join('')+'<p class="fb" id="fb"></p>'}
+const nxt='<br><button class="pill" data-a="next" style="margin-top:8px">Next ➜</button>';
+$('labMain').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.k){LB={k:d.k,items:labItems(d.k,LV),i:0,sc:0};labShow();return}
+ if(d.a==='home'){labHome();return}if(d.a==='again'){LB={k:LB.k,items:labItems(LB.k,LV),i:0,sc:0};labShow();return}if(d.a==='next'){LB.i++;labShow();return}
+ if(!LB||b.disabled)return;const it=LB.items[LB.i];if(!it)return;
+ if(it.steps){const j=+d.o;if(j===LB.ord.length){tone(true);LB.ord.push(j);b.disabled=true;b.classList.add('ok');b.textContent=LB.ord.length+'. '+b.textContent;if(LB.ord.length===it.steps.length){if(!LB.err)LB.sc++;$('fb').innerHTML=(LB.err?'💡 ':'✅ ')+it.e+nxt}}else{tone(false);LB.err=true;$('fb').textContent='Not that one yet. Which step comes next?';b.classList.add('no');setTimeout(()=>b.classList.remove('no'),500)}return}
+ if(d.j===undefined)return;const j=+d.j;document.querySelectorAll('.lo').forEach(x=>x.disabled=true);tone(j===it.a);b.classList.add(j===it.a?'ok':'no');if(j!==it.a)document.querySelector(`.lo[data-j='${it.a}']`).classList.add('ok');else LB.sc++;$('fb').innerHTML=(j===it.a?'✅ ':'💡 ')+it.e+nxt};
+$('labLv').onclick=e=>{const b=e.target.closest('[data-lv]');if(b){LV=+b.dataset.lv;labHome()}};
+$('labBtn').onclick=()=>{stop();if(A)LV={tiny:0,mid:1,big:2}[A];show('lab');labHome()};$('labBack').onclick=()=>show(A?'build':'home');
+if(LANG==='ar'||LANG==='am')setLang(LANG);
+
+
+/* ===== Missions: themed labs, 3 short missions each (offline, pretend AI helper) ===== */
+const ms=store.get('nk_msn',{});let MS=null,gtok=0,TAB=store.get('nk_tab','msn');
+const P=(q,o,a,fb)=>({t:'pick',q,o,a,fb}),S=x=>({t:'say',x}),MK=(q,sl,tpl,hd)=>({t:'make',q,sl,tpl,hd}),OR=(q,st,fb)=>({t:'order',q,st,fb}),GR=(q,c)=>Object.assign({t:'grid',q},c),TE=(q,c)=>Object.assign({t:'teach',q},c);
+const MSN=[
+{id:'art',i:'🎨',n:'Art Lab',d:'Draw with words',m:[
+ {n:'Words make pictures',s:[S('AI art helpers turn words into pictures. The clearer your words, the closer the picture is to your idea.'),
+  P('Which description is clearer?',['A cat','A fluffy orange cat asleep on a blue sofa'],1,'Details like colour, size and place help the helper draw what you imagine.'),
+  MK('Build a picture prompt. Tap one in each row.',[['Who?','🐲 a friendly dragon','🦄 a shiny unicorn','🐙 a purple octopus'],['Doing what?','📖 reading a book','🎂 baking a cake','🚲 riding a bike'],['Where?','🌙 on the moon','🌻 in a garden','🌊 under the sea'],['Style?','🎨 like a painting','🧸 like a toy model','✏️ like a cartoon']],'{0} {1} {2}, {3}','Your pretend AI artist draws this scene:')]},
+ {n:'Same words, new picture',s:[S('Ask twice and an AI may draw two different pictures. It is making a new guess from patterns each time.'),
+  P('You ask for “a happy robot” twice. What may happen?',['Two different robots','The exact same robot every time'],0,'AI makes new guesses, so you can try again and change your words.'),
+  P('The robot is blue but you wanted red. What next?',['Change the words: “a happy red robot”','Give up'],0,'Changing your words to improve the result is called improving your prompt.'),
+  MK('Try it: build a prompt.',[['Feeling?','😊 happy','😴 sleepy','🤩 excited'],['Colour?','🔴 red','🟢 green','🟣 purple'],['Thing?','🤖 robot','🏰 castle','🚀 rocket']],'a {0} {1} {2}','Your prompt makes:')]},
+ {n:'Think before you trust',s:[P('An AI picture shows a hand with seven fingers. What does that tell you?',['AI can make mistakes in pictures','People have seven fingers'],0,'AI pictures can have odd mistakes. Look closely.'),
+  P('You want a picture of your friend. What should you do first?',['Ask your friend and a grown-up','Upload their photo to any tool'],0,'Ask permission before using someone’s face or photo.'),
+  P('A picture online looks real but shows something impossible. What do you do?',['Check before believing or sharing','Share it with everyone'],0,'Pause, ask a grown-up and check another source.')]}]},
+{id:'story',i:'📖',n:'Story Lab',d:'Write with AI as your co-author',m:[
+ {n:'Start together',s:[S('In the Story Lab you and the AI take turns. You decide the story. The AI only suggests.'),
+  MK('Pick the start of your story.',[['Hero','🐻 a brave bear','🧚 a tiny fairy','🤖 a curious robot'],['Place','🌲 in a whispering forest','🏰 in a tall castle','🪐 on a faraway planet'],['Problem','🗝️ lost a golden key','🌧️ could not find the sun','🎒 lost a friend’s bag']],'Once there was {0} {1}. One day, they {2}.','Story start:'),
+  P('The AI suggests something too scary for your gentle story. What do you do?',['Say no and ask for a kinder idea','Accept it'],0,'You are the author. You can always change what AI suggests.'),
+  MK('Pick the ending.',[['Helper','🦉 a wise owl','🐢 a slow tortoise'],['Ending','😴 fell fast asleep','🎉 held a party']],'Then {0} helped, and everyone {1}.','Story ending:')]},
+ {n:'Story shapes',s:[OR('Put the story parts in order.',['Meet the hero','Something goes wrong','Try to fix it','Happy ending'],'Most stories have a start, a problem, an attempt and an ending.'),
+  P('Which request helps AI write what you imagine?',['Write a story.','Write a gentle story about a shy fox who finds a friend.'],1,'Say who, what and how it should feel.'),
+  P('The story is too long. What can you ask?',['Make it shorter, with five sentences','Nothing, you cannot change it'],0,'You can ask for changes: shorter, kinder, funnier.')]},
+ {n:'Whose story is it?',s:[P('AI wrote part of a story. Whose story should the final one be?',['Mine, I can change it','Only the AI’s'],0,'AI is a co-author. You choose and edit.'),
+  P('The story states a fact about animals. How can you check?',['Ask a grown-up or use a trusted book','Trust it because AI wrote it'],0,'AI can be wrong, even in stories about real things.'),
+  P('Should you say that AI helped?',['Yes, be honest','No, hide it'],0,'Honest authors say when AI helped.')]}]},
+{id:'game',i:'🎮',n:'Game Lab',d:'Invent characters and challenges',m:[
+ {n:'Invent a character',s:[MK('Design a game character.',[['Type','🐉 a dragon','🤖 a robot','🦊 a fox'],['Power','⚡ super speed','🧊 ice magic','🌈 rainbow colour'],['Weakness','😴 gets sleepy','🍰 loves cake','🙈 is shy']],'This character is {0} with {1}, but {2}.','Your game character:'),
+  P('Why give a character a weakness?',['It makes the game fair and fun','To make it boring'],0,'Weaknesses create challenges and make characters feel real.')]},
+ {n:'Rules and levels',s:[OR('Order the levels from easiest to hardest.',['Walk across a bridge','Jump over a log','Dodge three moving rocks','Beat the boss'],'Games start easy and get harder step by step.'),
+  P('Good game rules are…',['Clear and fair for everyone','Secret and changing'],0,'Players need to understand the rules.'),
+  P('AI suggests a rule that only some players can win. What do you do?',['Change it so everyone has a chance','Keep it'],0,'You decide if a rule is fair.')]},
+ {n:'Play test',s:[P('You test your game and nobody can win. What do you do?',['Make it easier or fix the rule','Say the players are bad'],0,'Testing and fixing is how good games are made.'),
+  P('Which feedback helps most?',['Level 2 is too hard because the rocks move fast.','It is bad.'],0,'Say what happened and why.'),
+  P('Should a game ask players for private information?',['No, keep it private','Yes, everything'],0,'Keep private information private.')]}]},
+{id:'build',i:'🛠️',n:'Builder Lab',d:'Make simple AI helpers',m:[
+ {n:'Plan a helper',s:[MK('Plan your helper. Tap one in each row.',[['Job','📚 help with homework','🍎 suggest healthy snacks','🌧️ plan a rainy day'],['Style','😊 kind','🎩 posh','🤓 nerdy'],['Rule','🔒 never ask for private details','✅ always say when it is not sure']],'Helper plan: it will {0}. It sounds {1}. Its rule: {2}.','Your helper plan:'),
+  P('Why give a helper rules?',['So it behaves safely and helpfully','To make it slower'],0,'Rules tell a helper what is safe and what to avoid.')]},
+ {n:'Teach a helper',s:[S('A helper learns from the examples you give it. Pick four examples to teach it what a bird is.'),
+  TE('Pick 4 examples to train your helper.',{pool:[['🐦','small','bird'],['🦜','small','bird'],['🦆','water','bird'],['🐧','water','bird'],['🦉','big','bird'],['🦅','big','bird'],['🐱','pet','not a bird'],['🐶','pet','not a bird']],pick:4,tests:[['🦜','small','bird'],['🐧','water','bird'],['🦅','big','bird'],['🐶','pet','not a bird']]}),
+  P('How can you make the helper smarter?',['Show it more varied examples','Show it the same example again'],0,'More varied examples teach it more.')]},
+ {n:'Test and improve',s:[P('Your helper gave a wrong answer. What next?',['Fix its instructions and test again','Ignore it'],0,'Testing and fixing is part of building.'),
+  P('Who should check a helper before younger children use it?',['A grown-up','Nobody'],0,'A grown-up should always check first.'),
+  P('A good helper should say…',['I am an AI helper.','I am a human.'],0,'Honest helpers say what they are.')]}]},
+{id:'inv',i:'💡',n:'Inventor Lab',d:'Solve problems with ideas',m:[
+ {n:'Spot a problem',s:[P('Which is a real problem an invention could help with?',['My lunch bag gets squashed','The sky is blue'],0,'Inventors solve problems that people really have.'),
+  P('Good inventors start by…',['Asking who has the problem','Building first'],0,'Understand the problem before building.'),
+  MK('Match a problem with an invention.',[['Problem','🎒 heavy school bags','🌧️ wet shoes','🔍 lost socks'],['Idea','🛞 a bag with wheels','👟 shoe covers','🧦 a sock clip']],'Problem: {0}. Invention: {1}.','Your invention idea:')]},
+ {n:'Lots of ideas',s:[P('Brainstorming means…',['Making lots of ideas first, choosing later','Choosing one idea straight away'],0,'More ideas give you better choices.'),
+  MK('Mix two ideas to invent something.',[['Power','☀️ solar','💨 wind','🚲 pedal'],['Machine','🔦 torch','🚿 shower','🔋 charger']],'A {0}-powered {1}','Your invention:'),
+  OR('Order how to improve an invention.',['Build a simple model','Test it with a friend','Notice what is wrong','Change it and test again'],'Build, test, notice, improve, and repeat.')]},
+ {n:'Good for everyone?',s:[P('Your invention helps people but harms nature. What should you do?',['Look for a kinder design','Ignore it'],0,'Good inventions think about people and the planet.'),
+  P('Who should you ask for feedback?',['People who will use it','Nobody'],0,'Users know what works for them.'),
+  P('AI can suggest ideas. Who decides?',['You and your team','Only the AI'],0,'People decide what to build and why.')]}]},
+{id:'code',i:'💻',n:'Coding Lab',d:'Steps, loops and bugs',m:[
+ {n:'Clear steps',s:[S('A program is a list of clear steps. A computer does exactly what the steps say, in order.'),
+  GR('Program the robot to reach the star. Tap blocks to add steps, then press Run.',{size:4,start:[0,0],goal:[2,0],walls:[],blocks:['R','D','L','U'],max:6}),
+  GR('Go around the rocks to reach the star.',{size:4,start:[0,0],goal:[3,2],walls:[[1,0],[1,1]],blocks:['R','D','L','U'],max:8})]},
+ {n:'Loops',s:[S('A loop repeats steps, so you do not write the same step again and again.'),
+  GR('Reach the star with only two blocks. Try the loop blocks.',{size:4,start:[0,0],goal:[3,3],walls:[],blocks:['R','D','R3','D3'],max:2}),
+  P('Why are loops useful?',['They save writing the same step again and again','They make computers slower'],0,'Loops make programs shorter and easier to change.')]},
+ {n:'If, else and bugs',s:[P('Rule: IF it is raining, take an umbrella. ELSE wear sunglasses. It is sunny. What do you do?',['Wear sunglasses','Take an umbrella'],0,'IF checks a condition. ELSE says what to do otherwise.'),
+  P('The robot should go right but goes left. What is the bug?',['A ⬅️ step should be ➡️','The robot is broken'],0,'A bug is a mistake in the steps.'),
+  OR('Order how to find a bug.',['Run the program','Notice what went wrong','Change one step','Run it again'],'Run, notice, change one thing, and run again.')]}]}];
+const BL={U:'⬆️',D:'⬇️',L:'⬅️',R:'➡️',R3:'➡️×3',D3:'⬇️×3'};
+const curLab=()=>MSN.find(x=>x.id===MS.lab),curSt=()=>curLab().m[MS.m].s[MS.s],sp1=o=>{const i=o.indexOf(' ');return[o.slice(0,i),o.slice(i+1)]};
+function msnHub(){MS=null;gtok++;$('msnMain').innerHTML='<p class="small" style="text-align:center">Pick a lab. Each has 3 short missions with a pretend AI helper, and works without internet. Grown-ups: join in and talk about the answers.</p><div class="cards">'+MSN.map(l=>{const n=l.m.filter((m,i)=>ms[l.id+i]).length;return`<button class="age" data-lab="${l.id}"><i>${l.i}</i><span><b>${l.n}</b><span class="small">${l.d}</span><span>${'✅'.repeat(n)+'⬜'.repeat(l.m.length-n)}</span></span></button>`}).join('')+'</div>'}
+function msnLab(id){MS={lab:id};gtok++;const l=curLab();$('msnMain').innerHTML=`<h3 class="lq">${l.i} ${l.n}</h3><div class="cards">`+l.m.map((m,i)=>`<button class="age" data-m="${i}"><i>${ms[id+i]?'✅':i+1}</i><span><b>${esc(m.n)}</b><span class="small">${m.s.length} steps</span></span></button>`).join('')+'</div><div class="row"><button class="pill" data-act="hub">← All labs</button></div>'}
+function stepReset(){const st=curSt();Object.assign(MS,{ok:false,sel:null,picks:[],ord:[],prog:[],msg:'',tr:[],res:null,pos:st.start?[...st.start]:null});if(st.t==='say')MS.ok=true}
+function gridHtml(st){const n=st.size;let h=`<div class="gr" style="grid-template-columns:repeat(${n},1fr)">`;for(let y=0;y<n;y++)for(let x=0;x<n;x++){const bot=MS.pos[0]===x&&MS.pos[1]===y,g=st.goal[0]===x&&st.goal[1]===y,w=st.walls.some(q=>q[0]===x&&q[1]===y);h+=`<div class="gc">${bot?'🤖':w?'🪨':g?'⭐':''}</div>`}return h+'</div>'}
+function msnStep(){const l=curLab(),m=l.m[MS.m],st=curSt(),n=m.s.length;let b='';
+ const hd=`<p class="small" style="text-align:center">${l.i} ${esc(m.n)} · step ${MS.s+1} of ${n}</p>`;
+ if(st.t==='say')b=`<div class="rs"><p class="lq">${esc(st.x)}</p></div>`;
+ if(st.t==='pick'){b=`<div class="lq">${esc(st.q)}</div>`+st.o.map((t,j)=>{let c='';if(MS.sel!=null){if(j===st.a||(st.a==null&&j===MS.sel))c=' ok';else if(j===MS.sel)c=' no'}return`<button class="pill lo${c}" data-j="${j}"${MS.sel!=null?' disabled':''}>${esc(t)}</button>`}).join('')+(MS.sel!=null?`<p class="fb">${MS.sel===st.a||st.a==null?'✅ ':'💡 '}${esc(st.fb||'')}</p>`:'')}
+ if(st.t==='make'){b=`<div class="lq">${esc(st.q)}</div>`+st.sl.map((r,ri)=>`<div class="mrow"><span class="small">${esc(r[0])}</span>`+r.slice(1).map((o,ci)=>`<button class="pill" data-r="${ri}" data-c="${ci}" aria-pressed="${MS.picks[ri]===ci}" style="margin:3px">${esc(o)}</button>`).join('')+'</div>').join('');
+  if(MS.picks.filter(x=>x!=null).length===st.sl.length){const pr=st.sl.map((r,ri)=>sp1(r[1+MS.picks[ri]]));let t=st.tpl;pr.forEach((x,i)=>t=t.replace('{'+i+'}',x[1]));b+=`<div class="rs"><p class="small">${esc(st.hd)}</p><div class="e">${pr.map(x=>x[0]).join(' ')}</div><p class="lq">${esc(t)}</p></div>`;MS.ok=true}}
+ if(st.t==='order'){b=`<div class="lq">${esc(st.q)}</div>`+st.st.map((t,i)=>[t,i]).sort((a,c)=>(a[0].length*7+a[1]*3)%5-(c[0].length*7+c[1]*3)%5||a[1]-c[1]).map(([t,i])=>{const k=MS.ord.indexOf(i);return`<button class="pill lo${k>=0?' ok':''}" data-o="${i}"${k>=0?' disabled':''}>${k>=0?(k+1)+'. ':''}${esc(t)}</button>`}).join('')+`<p class="fb">${esc(MS.msg||'')}</p>`}
+ if(st.t==='grid'){b=`<div class="lq">${esc(st.q)}</div>`+gridHtml(st)+`<div class="prog">${MS.prog.map(x=>`<span>${BL[x]}</span>`).join('')||'<span class="small">Your steps appear here</span>'}</div><div class="row">`+st.blocks.map(x=>`<button class="pill" data-b="${x}">${BL[x]}</button>`).join('')+`</div><div class="row"><button class="pill" data-act="run">▶ Run</button><button class="pill" data-act="undo">⌫ Undo</button><button class="pill" data-act="reset">🔁 Start again</button></div><p class="small" style="text-align:center">Up to ${st.max} blocks.</p><p class="fb">${esc(MS.msg||'')}</p>`}
+ if(st.t==='teach'){b=`<div class="lq">${esc(st.q)}</div><div class="row">`+st.pool.map((x,i)=>`<button class="pill lo big" style="width:auto;min-width:64px" data-tr="${i}" aria-pressed="${MS.tr.includes(i)}"${MS.res?' disabled':''}>${x[0]}</button>`).join('')+`</div><p class="small" style="text-align:center">Chosen: ${MS.tr.length} of ${st.pick}</p>`;
+  if(!MS.res)b+=`<div class="row"><button class="pill" data-act="train"${MS.tr.length===st.pick?'':' disabled'}>🎓 Train the helper</button></div>`;
+  else{b+='<div class="rs"><p class="small">Now your helper tries new pictures:</p>'+MS.res.rows.map(r=>`<p class="lq">${r[0]} → ${esc(r[1])}</p>`).join('')+`<p class="fb">${esc(MS.res.fb)}</p></div><div class="row"><button class="pill" data-act="retrain">🔁 Train again</button></div>`}}
+ const nav=`<div class="row"><button class="pill" data-act="lab">← ${esc(l.n)}</button>`+(MS.ok?`<button class="pill" data-act="next" style="background:var(--ink);color:var(--bg)">${MS.s+1>=n?'Finish 🌟':'Next ➜'}</button>`:'')+'</div>';
+ $('msnMain').innerHTML=hd+b+nav}
+function msnDone(){const l=curLab();ms[l.id+MS.m]=1;store.set('nk_msn',ms);tone(true);$('msnMain').innerHTML=`<div class="rs"><div class="e">🌟</div><h3 class="lq">Mission complete!</h3><p class="fb">${esc(l.m[MS.m].n)}</p><p class="small">Grown-ups: ask “what did the AI get right, and what would you change?”</p></div><div class="row"><button class="pill" data-act="lab">← ${esc(l.n)}</button></div>`}
+async function runGrid(){const st=curSt(),tok=++gtok;MS.pos=[...st.start];MS.msg='';const mv=[];MS.prog.forEach(b=>{if(b==='R3')mv.push('R','R','R');else if(b==='D3')mv.push('D','D','D');else mv.push(b)});let bump=false;msnStep();
+ for(const m of mv){await new Promise(r=>setTimeout(r,350));if(tok!==gtok)return;const d={U:[0,-1],D:[0,1],L:[-1,0],R:[1,0]}[m],x=MS.pos[0]+d[0],y=MS.pos[1]+d[1];if(x<0||y<0||x>=st.size||y>=st.size||st.walls.some(q=>q[0]===x&&q[1]===y)){bump=true;tone(false);break}MS.pos=[x,y];msnStep()}
+ if(tok!==gtok)return;const win=!bump&&MS.pos[0]===st.goal[0]&&MS.pos[1]===st.goal[1];MS.msg=win?'🌟 You did it! Clear steps got the robot to the star.':bump?'💥 Bump! The robot hit something. Check your steps and try again.':'The robot stopped before the star. Do you need more steps?';if(win){MS.ok=true;tone(true)}msnStep()}
+$('msnMain').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
+ if(d.lab){msnLab(d.lab);return}
+ if(d.m!==undefined&&!d.act){MS={lab:MS.lab,m:+d.m,s:0};stepReset();msnStep();return}
+ if(d.act==='hub'){msnHub();return}
+ if(d.act==='lab'){msnLab(MS.lab);return}
+ if(d.act==='next'){gtok++;MS.s++;if(MS.s>=curLab().m[MS.m].s.length)msnDone();else{stepReset();msnStep()}return}
+ const st=MS.m!==undefined?curSt():null;if(!st)return;
+ if(st.t==='pick'&&d.j!==undefined&&MS.sel==null){MS.sel=+d.j;MS.ok=true;tone(st.a==null||MS.sel===st.a);msnStep();return}
+ if(st.t==='make'&&d.r!==undefined){MS.picks[+d.r]=+d.c;tone(true);msnStep();return}
+ if(st.t==='order'&&d.o!==undefined){const i=+d.o;if(i===MS.ord.length){MS.ord.push(i);tone(true);MS.msg=MS.ord.length===st.st.length?'✅ '+st.fb:'';if(MS.ord.length===st.st.length)MS.ok=true}else{tone(false);MS.msg='Not that one yet. Which comes next?'}msnStep();return}
+ if(st.t==='grid'){if(d.b&&MS.prog.length<st.max){MS.prog.push(d.b);MS.pos=[...st.start];MS.msg='';msnStep()}else if(d.act==='undo'){MS.prog.pop();MS.pos=[...st.start];MS.msg='';msnStep()}else if(d.act==='reset'){gtok++;MS.prog=[];MS.pos=[...st.start];MS.msg='';msnStep()}else if(d.act==='run'&&MS.prog.length)runGrid();return}
+ if(st.t==='teach'){if(d.tr!==undefined){const i=+d.tr,k=MS.tr.indexOf(i);if(k>=0)MS.tr.splice(k,1);else if(MS.tr.length<st.pick)MS.tr.push(i);msnStep();return}
+  if(d.act==='train'){const seen=new Set(MS.tr.map(i=>st.pool[i][1]));const rows=st.tests.map(t=>[t[0],seen.has(t[1])?t[2]:'❓ not sure']);const sure=rows.filter(r=>r[1][0]!=='❓').length;MS.res={rows,fb:sure===rows.length?'Great variety! Your helper has seen every kind, so it can answer them all.':'It was not sure about '+(rows.length-sure)+'. It had never seen that kind in training. More varied examples teach it more.'};MS.ok=true;tone(sure===rows.length);msnStep();return}
+  if(d.act==='retrain'){MS.tr=[];MS.res=null;MS.ok=false;msnStep();return}}};
+function setTab(t){TAB=t;store.set('nk_tab',t);$('labTabs').innerHTML=[['msn','🧪 Missions'],['skl','🎯 Skill games']].map(([k,v])=>`<button class="pill" data-t="${k}" aria-pressed="${k===t}">${v}</button>`).join('');const m=t==='msn';$('msnMain').hidden=!m;$('labMain').hidden=m;$('labLv').hidden=m;if(m)msnHub();else labHome()}
+$('labTabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b)setTab(b.dataset.t)};
+$('labBtn').addEventListener('click',()=>setTab(TAB));
+function labReport(){const L=['3–4','5–7','8–11'];let tot=0,mx=LABS.length*3*3;
+ $('labrep').innerHTML='<tr><th>Skill</th>'+L.map(x=>'<th>Ages '+x+'</th>').join('')+'</tr>'+LABS.map(s=>'<tr><td>'+s.i+' '+esc(s.n)+'</td>'+[0,1,2].map(l=>{const v=lp[s.k+l]||0;tot+=v;return'<td>'+(v?'⭐'.repeat(v):'-')+'</td>'}).join('')+'</tr>').join('');
+ $('labsum').textContent='Total: '+tot+' of '+mx+' stars. Three stars means 90 percent or more right on a round. Saved on this device only. Missions completed: '+Object.keys(ms).length+' of '+MSN.reduce((a,l)=>a+l.m.length,0)+'.'}
+$('openAdult').addEventListener('click',labReport);
+$('labSnd').onclick=()=>{SND=!SND;store.set('nk_snd',SND);$('labSnd').textContent=SND?'🔊':'🔇'};$('labSnd').textContent=SND?'🔊':'🔇';
+
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+show('home');
+</script>
+</body>
+</html>
